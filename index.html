@@ -6,13 +6,13 @@
   <title>KIOSM • Etalase Resmi Rokok Happy</title>
   <link rel="stylesheet" href="./pembukuan-rokok/assets/style.css">
   <style>
-    /* Tambahan khusus Marketplace KIOSM & Chat In-Page */
+    /* Pintu rahasia huruf M menyatu alami tanpa kursor jari */
     .secret-m {
       display: inline-block;
-      cursor: pointer;
+      cursor: default;
       user-select: none;
+      -webkit-user-select: none;
       padding: 0 2px;
-      border-radius: 4px;
     }
 
     .hero-banner {
@@ -102,6 +102,13 @@
       font-weight: 900;
       color: #03754c;
       margin: 4px 0;
+    }
+
+    .pin-input {
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: 8px;
+      font-weight: 900;
     }
 
     /* Tombol Mengambang Lanjutkan Chat */
@@ -251,7 +258,7 @@
 </head>
 <body>
   <div class="app-shell" style="padding-bottom: 84px;">
-    <!-- HEADER MARKETPLACE KIOSM (KLIK HURUF "M" UNTUK ADMIN) -->
+    <!-- HEADER MARKETPLACE KIOSM (KLIK 5x HURUF "M" + PIN UNTUK ADMIN) -->
     <header class="topbar">
       <div>
         <div class="brand-title" style="font-size:20px; letter-spacing:1px;">
@@ -273,15 +280,15 @@
           Etalase Rokok Happy
         </h1>
         <p style="font-size:12px; margin-top:8px; line-height:1.5; font-weight:600; color:#fefefe;">
-          Melayani pembelian grosir, ecer, dan kemitraan reseller wilayah <b>Surabaya, Sidoarjo & Gresik</b>. Klik produk untuk langsung chat penjual di sini!
+          Melayani pembelian grosir, ecer, dan kemitraan reseller wilayah <b>Surabaya, Sidoarjo & Gresik</b>.
         </p>
       </section>
 
-      <!-- INFO CHAT 3 HARI -->
+      <!-- BANNER INFO -->
       <div class="card-3d yellow" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
         <span style="font-size:24px;">💬</span>
-        <div style="font-size:12px; font-weight:800; line-height:1.4;">
-          Chat langsung muncul tanpa pindah tab & otomatis terhapus aman dalam <b>3 hari (72 jam)</b>.
+        <div style="font-size:13px; font-weight:900; line-height:1.4;">
+          Kalo berminat, bisa langsung klik <b>CHAT PENJUAL</b>
         </div>
       </div>
 
@@ -305,7 +312,7 @@
     <div class="modal-3d" style="max-width:400px; max-height:92vh; overflow-y:auto;">
       <div class="modal-header success">
         <div class="modal-icon">🛒</div>
-        <div class="modal-title">Mulai Chat Penjual</div>
+        <div class="modal-title">Chat Penjual</div>
         <div id="selectedProductLabel" style="font-size:12px; font-weight:800; color:#fff212; margin-top:4px;"></div>
       </div>
       <div class="modal-body" style="text-align:left;">
@@ -367,6 +374,7 @@
   <script src="./pembukuan-rokok/config.js"></script>
   <script>
     (function () {
+      const ADMIN_PIN = '085085';
       const CHAT_SESSION_KEY = 'KIOSM_ACTIVE_CHAT_V1';
       const CATALOG_CACHE_KEY = 'KIOSM_CATALOG_CACHE_V1';
       const FALLBACK_PRODUCTS = [
@@ -379,7 +387,10 @@
       let capturedGps = { koordinat: '', mapsLink: '' };
       let activeChat = null;
       let pollTimer = null;
-      let countdownTimer = null;
+
+      // Counter klik 5x huruf "M"
+      let secretMClicks = 0;
+      let secretMTimer = null;
 
       function rupiah(n) {
         return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
@@ -457,26 +468,27 @@
       }
 
       // =====================================================
-      // PINTU RAHASIA ADMIN: KLIK HURUF "M" DI "KIOSM"
+      // PINTU RAHASIA ADMIN: KLIK 5x HURUF "M" -> PIN "085085"
       // =====================================================
-      document.getElementById('secretAdminM').onclick = async () => {
+      function openAdminMenuModal() {
         const backdrop = document.createElement('div');
+        backdrop.id = 'adminGateModal';
         backdrop.className = 'modal-backdrop';
         backdrop.innerHTML = `
           <div class="modal-3d">
-            <div class="modal-header danger">
-              <div class="modal-icon">🔐</div>
-              <div class="modal-title">Akses Admin KIOSM</div>
+            <div class="modal-header success">
+              <div class="modal-icon">🔓</div>
+              <div class="modal-title">Akses Admin Terbuka</div>
             </div>
             <div class="modal-body">
-              Pilih menu internal Distributor yang ingin Anda buka:
+              Pilih menu internal Distributor yang ingin dibuka:
               <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
                 <button class="btn-3d btn-emerald" id="goPembukuan">📊 Masuk Pembukuan</button>
                 <button class="btn-3d btn-yellow" id="goChatAdmin">💬 Inbox Chat Customer</button>
               </div>
             </div>
             <div class="modal-footer single">
-              <button class="btn-3d btn-dark" id="closeGate">Batal / Kembali</button>
+              <button class="btn-3d btn-dark" id="closeGate">Tutup</button>
             </div>
           </div>
         `;
@@ -488,6 +500,69 @@
           window.location.replace('./pembukuan-rokok/chat-admin.html');
         };
         backdrop.querySelector('#closeGate').onclick = () => backdrop.remove();
+      }
+
+      function openAdminPinModal() {
+        const existing = document.getElementById('adminPinModal');
+        if (existing) existing.remove();
+
+        const backdrop = document.createElement('div');
+        backdrop.id = 'adminPinModal';
+        backdrop.className = 'modal-backdrop';
+        backdrop.innerHTML = `
+          <div class="modal-3d">
+            <div class="modal-header danger">
+              <div class="modal-icon">🔐</div>
+              <div class="modal-title">Verifikasi PIN Admin</div>
+            </div>
+            <div class="modal-body">
+              <div style="margin-bottom:10px; font-size:13px;">Masukkan 6 digit PIN Admin KIOSM:</div>
+              <input type="password" inputmode="numeric" maxlength="6" id="adminPinInput" class="input-3d pin-input" placeholder="••••••" autocomplete="off">
+              <div id="pinErrorMsg" style="color:#d32f2f; font-size:12px; font-weight:900; margin-top:8px; min-height:16px;"></div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn-3d btn-dark" id="btnPinCancel">Batal</button>
+              <button class="btn-3d btn-emerald" id="btnPinSubmit">Masuk</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(backdrop);
+
+        const pinInput = backdrop.querySelector('#adminPinInput');
+        const errMsg = backdrop.querySelector('#pinErrorMsg');
+        setTimeout(() => pinInput.focus(), 80);
+
+        const checkPin = () => {
+          const val = pinInput.value.trim();
+          if (val === ADMIN_PIN) {
+            backdrop.remove();
+            toast('PIN benar! Selamat datang Admin KIOSM.', 'success', '🔓');
+            openAdminMenuModal();
+          } else {
+            errMsg.textContent = '❌ PIN salah! Coba lagi.';
+            pinInput.value = '';
+            pinInput.focus();
+            toast('PIN Admin salah! Akses ditolak.', 'warning', '🔒');
+          }
+        };
+
+        backdrop.querySelector('#btnPinSubmit').onclick = checkPin;
+        backdrop.querySelector('#btnPinCancel').onclick = () => backdrop.remove();
+        pinInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') checkPin();
+        });
+      }
+
+      document.getElementById('secretAdminM').onclick = () => {
+        secretMClicks++;
+        clearTimeout(secretMTimer);
+        if (secretMClicks >= 5) {
+          secretMClicks = 0;
+          openAdminPinModal();
+        } else {
+          // Reset hitungan jika jeda antar klik lebih dari 3 detik
+          secretMTimer = setTimeout(() => { secretMClicks = 0; }, 3000);
+        }
       };
 
       // =====================================================
@@ -503,7 +578,11 @@
           history.pushState({ mkt: 'lock' }, '', location.href);
           const chatEl = document.getElementById('chatOverlay');
           const intEl = document.getElementById('interestModal');
+          const pinEl = document.getElementById('adminPinModal');
+          const gateEl = document.getElementById('adminGateModal');
 
+          if (pinEl) { pinEl.remove(); return; }
+          if (gateEl) { gateEl.remove(); return; }
           if (chatEl.classList.contains('open')) {
             closeChatPanel();
             toast('Panel chat ditutup. Klik tombol bawah untuk membuka lagi.', 'info', '💬');
@@ -535,7 +614,6 @@
       }
 
       function renderCatalog(products) {
-        // Prioritaskan seri Rokok Happy di urutan teratas
         const sorted = [...products].sort((a, b) => {
           const aH = String(a.Nama_Produk).toLowerCase().includes('happy') ? 0 : 1;
           const bH = String(b.Nama_Produk).toLowerCase().includes('happy') ? 0 : 1;
@@ -565,7 +643,7 @@
                 </div>
               </div>
               <button class="btn-3d btn-orange btn-minat" data-sku="${escapeHtml(p.SKU)}" data-nama="${escapeHtml(p.Nama_Produk)}" data-harga="${p.Harga_Jual}">
-                💬 Berminat & Chat Penjual
+                💬 CHAT PENJUAL
               </button>
             </article>
           `;
@@ -672,7 +750,6 @@
         const produkText = `${selectedProduct.nama} (${rupiah(selectedProduct.harga)}/bks)`;
 
         if (!gasUrl) {
-          // Mode simulasi lokal jika GAS_URL belum terpasang
           const now = Date.now();
           const fakeSession = {
             Chat_ID: 'LOCAL-' + now,
@@ -898,7 +975,7 @@
       initBackGuard();
       activeChat = clearExpiredLocalChat();
       updateFabState();
-      countdownTimer = setInterval(updateFabState, 30000);
+      setInterval(updateFabState, 30000);
       loadCatalog(false);
     })();
   </script>
