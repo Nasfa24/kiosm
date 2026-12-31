@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Titip Jual - Distributor Rokok</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <main class="content">
+      <div class="card-3d">
+        <div class="section-title">
+          <span>📦 Drop Barang Titip Jual</span>
+          <span class="badge badge-yellow">KONSINYASI</span>
+        </div>
+
+        <div class="form-group">
+          <label>Filter Wilayah</label>
+          <select id="filterWilayah" class="input-3d">
+            <option value="ALL">Semua Wilayah (SBY, SDA, GRS)</option>
+            <option value="Surabaya">Surabaya</option>
+            <option value="Sidoarjo">Sidoarjo</option>
+            <option value="Gresik">Gresik</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Reseller</label>
+          <select id="resellerSelect" class="input-3d"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Rokok (SKU)</label>
+          <select id="skuSelect" class="input-3d"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Jumlah Titip (Bungkus)</label>
+          <input type="number" id="qtyTitip" class="input-3d" placeholder="Contoh: 50" min="1">
+        </div>
+
+        <div id="previewTitip" class="card-3d orange" style="margin-bottom:14px; padding:12px; font-weight:900; text-align:center;">
+          Nilai Barang Titipan: Rp 0
+        </div>
+
+        <button class="btn-3d btn-emerald" id="btnSimpanTitip">🚚 Proses Titip Jual</button>
+      </div>
+
+      <div class="card-3d">
+        <div class="section-title"><span>📋 Titipan Aktif di Reseller</span></div>
+        <div id="listAktif"></div>
+      </div>
+    </main>
+
+    <div id="appNav"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/core.js"></script>
+  <script>
+    let currentData = null;
+
+    function populateResellers() {
+      if (!currentData) return;
+      const wil = document.getElementById('filterWilayah').value;
+      const list = wil === 'ALL' ? currentData.resellers : currentData.resellers.filter(r => r.Wilayah === wil);
+      document.getElementById('resellerSelect').innerHTML = list.length
+        ? list.map(r => `<option value="${r.ID_Reseller}">${r.Nama_Reseller} (${r.Wilayah})</option>`).join('')
+        : '<option value="">-- Belum ada reseller di wilayah ini --</option>';
+    }
+
+    function updatePreview() {
+      if (!currentData) return;
+      const sku = currentData.skus.find(s => s.SKU === document.getElementById('skuSelect').value);
+      const qty = Number(document.getElementById('qtyTitip').value || 0);
+      document.getElementById('previewTitip').textContent = 'Nilai Tagihan Jika Laku: ' + App.rupiah(sku ? qty * Number(sku.Harga_Jual) : 0);
+    }
+
+    function render(data) {
+      currentData = data;
+      populateResellers();
+      document.getElementById('skuSelect').innerHTML = data.skus.map(s =>
+        `<option value="${s.SKU}">${s.Nama_Produk} (Jual ${App.rupiah(s.Harga_Jual)} | Gudang: ${s.Stok_Gudang} bks)</option>`
+      ).join('');
+      updatePreview();
+
+      const aktif = data.titipan.filter(t => Number(t.Sisa_Titip) > 0);
+      document.getElementById('listAktif').innerHTML = aktif.length ? aktif.map(t => `
+        <div class="list-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${t.Nama_Reseller}</strong>
+            <span class="badge badge-orange">${t.Wilayah}</span>
+          </div>
+          <div style="font-size:13px; margin-top:4px;">${t.Nama_Produk} • Sisa Titip: <b>${t.Sisa_Titip} / ${t.Qty_Titip} bks</b></div>
+          <div style="font-size:11px; margin-top:3px; color:#03754c; font-weight:800;">
+            Potensi Tagihan: ${App.rupiah(Number(t.Sisa_Titip) * Number(t.Harga_Jual))} • ${t.Tanggal}
+          </div>
+        </div>
+      `).join('') : '<div style="text-align:center; font-size:13px; padding:10px;">Belum ada barang titip jual aktif.</div>';
+    }
+
+    document.getElementById('filterWilayah').onchange = populateResellers;
+    document.getElementById('skuSelect').onchange = updatePreview;
+    document.getElementById('qtyTitip').oninput = updatePreview;
+
+    document.getElementById('btnSimpanTitip').onclick = async () => {
+      const idReseller = document.getElementById('resellerSelect').value;
+      const sku = document.getElementById('skuSelect').value;
+      const qty = Number(document.getElementById('qtyTitip').value);
+
+      if (!idReseller || !qty || qty <= 0) {
+        return App.confirm3D({ title: 'Periksa Input', message: 'Pilih reseller dan masukkan jumlah bungkus yang valid!', type: 'warning', icon: '⚠️', okText: 'Oke', single: true });
+      }
+
+      const rsl = currentData.resellers.find(r => r.ID_Reseller === idReseller);
+      const skuObj = currentData.skus.find(s => s.SKU === sku);
+
+      const ok = await App.confirm3D({
+        title: 'Konfirmasi Titip Jual',
+        message: `Titipkan <b>${qty} bks ${skuObj.Nama_Produk}</b> ke <b>${rsl.Nama_Reseller} (${rsl.Wilayah})</b>?<br><br>Stok gudang akan otomatis berkurang.`,
+        type: 'info',
+        icon: '📦',
+        okText: 'Ya, Drop Barang'
+      });
+      if (!ok) return;
+
+      try {
+        const res = await App.postAction({
+          action: 'addTitipJual',
+          idReseller: rsl.ID_Reseller,
+          namaReseller: rsl.Nama_Reseller,
+          wilayah: rsl.Wilayah,
+          sku, qty
+        });
+        document.getElementById('qtyTitip').value = '';
+        render(res.data);
+        App.toast(res.message, 'success', '📦');
+      } catch (e) {
+        App.confirm3D({ title: 'Stok / Proses Gagal', message: e.message, type: 'danger', icon: '❌', okText: 'Mengerti', single: true });
+      }
+    };
+
+    App.renderLayout('titip', 'Sistem Titip Jual ke Reseller', render);
+    App.loadData().then(render);
+  </script>
+</body>
+</html>
