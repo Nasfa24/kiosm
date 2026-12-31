@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Testimoni Pembeli • KIOSM</title>
+  <link rel="stylesheet" href="./pembukuan-rokok/assets/style.css">
+  <style>
+    .star-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .star-btn {
+      border: 2.5px solid #000000;
+      border-radius: 12px;
+      padding: 10px 4px;
+      background: #fefefe;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #bdbdbd;
+      box-shadow: 0 4px 0 #000000;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+    }
+
+    .star-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #000000;
+    }
+
+    .star-btn.active {
+      background: linear-gradient(180deg, #fff86e, #fff212);
+      color: #FF9c08;
+      text-shadow: 1px 1px 0 #000000;
+    }
+
+    .photo-preview-box {
+      margin-top: 8px;
+      border: 2.5px dashed #000000;
+      border-radius: 14px;
+      padding: 10px;
+      background: #fffef0;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .photo-preview-box img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 10px;
+      border: 2px solid #000000;
+      margin-top: 6px;
+      box-shadow: 0 4px 0 #000000;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .pill-btn {
+      flex-shrink: 0;
+      border: 2px solid #000000;
+      border-radius: 20px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 900;
+      background: #fefefe;
+      color: #000000;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #000000;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(180deg, #fff86e, #fff212);
+    }
+
+    .testi-card {
+      background: linear-gradient(180deg, #fefefe 0%, #f5f5f5 100%);
+      border: 2.5px solid #000000;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 6px 0 #000000, 0 10px 18px rgba(0,0,0,0.12);
+      margin-bottom: 14px;
+    }
+
+    .testi-stars {
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: #FF9c08;
+      text-shadow: 1px 1px 0 #000000;
+      margin: 6px 0;
+    }
+
+    .testi-photo {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2.5px solid #000000;
+      margin-top: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #000000;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" style="padding-bottom: 92px;">
+    <header class="topbar">
+      <div>
+        <div class="brand-title" style="font-size:19px;">⭐ TESTIMONI KIOSM</div>
+        <div class="brand-sub">Ulasan Pembeli Resmi Rokok Happy</div>
+      </div>
+      <div class="top-actions">
+        <button class="btn-tool btn-refresh" id="btnTestiRefresh">🔄 Refresh</button>
+        <button class="btn-tool btn-cache" id="btnTestiCache">🧹 Cache</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- RINGKASAN RATING -->
+      <section class="card-3d emerald" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:12px; font-weight:800; color:#fff212;">RATING KEPUASAN PEMBELI</div>
+          <div id="avgRating" style="font-size:28px; font-weight:900; text-shadow:2px 2px 0 #000;">⭐ 5.0 / 5</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge badge-yellow" id="totalUlasan">0 Ulasan</span>
+          <div style="font-size:11px; margin-top:6px; font-weight:700;">Surabaya • Sidoarjo • Gresik</div>
+        </div>
+      </section>
+
+      <!-- FORM TULIS TESTIMONI -->
+      <section class="card-3d">
+        <div class="section-title">
+          <span>✍️ Kirim Testimoni Anda</span>
+          <span class="badge badge-orange">PEMBELI ASLI</span>
+        </div>
+
+        <div class="form-group">
+          <label>Nama Customer *</label>
+          <input type="text" id="tNama" class="input-3d" placeholder="Contoh: Pak Hendra / Toko Maju">
+        </div>
+
+        <div class="form-group">
+          <label>Produk yang Sudah Dibeli *</label>
+          <select id="tProduk" class="input-3d"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Berikan Bintang (1 – 5) *</label>
+          <div class="star-picker" id="starPicker">
+            <button type="button" class="star-btn active" data-val="1">★</button>
+            <button type="button" class="star-btn active" data-val="2">★</button>
+            <button type="button" class="star-btn active" data-val="3">★</button>
+            <button type="button" class="star-btn active" data-val="4">★</button>
+            <button type="button" class="star-btn active" data-val="5">★</button>
+          </div>
+          <div id="starLabel" style="font-size:12px; font-weight:900; color:#03754c; margin-top:6px;">5 Bintang — Sangat Puas!</div>
+        </div>
+
+        <div class="form-group">
+          <label>Testimonial Anda *</label>
+          <textarea id="tIsi" class="input-3d" rows="3" placeholder="Ceritakan rasa, kualitas, atau pelayanan KIOSM..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Foto Produk yang Sudah Dibeli *</label>
+          <input type="file" id="tFotoFile" accept="image/*" class="input-3d" style="padding:9px;">
+          <div class="photo-preview-box" id="fotoPreviewBox">
+            Belum ada foto dipilih. Upload foto produk Rokok Happy yang sudah Anda beli.
+          </div>
+        </div>
+
+        <button class="btn-3d btn-emerald" id="btnKirimTesti">🚀 Tayangkan Testimoni</button>
+      </section>
+
+      <!-- FILTER PER PRODUK -->
+      <div>
+        <div class="section-title" style="margin-bottom:8px;">
+          <span>💬 Ulasan Pembeli Terbaru</span>
+        </div>
+        <div class="filter-pills" id="filterPills"></div>
+      </div>
+
+      <!-- DAFTAR TESTIMONI -->
+      <div id="testiList">Memuat testimoni pembeli...</div>
+    </main>
+
+    <!-- NAVIGASI BAWAH MARKETPLACE -->
+    <nav class="bottom-nav nav-2">
+      <button class="nav-item" id="btnBackEtalase">
+        <span class="ico">🛒</span><span>Etalase</span>
+      </button>
+      <button class="nav-item active" onclick="return false;">
+        <span class="ico">⭐</span><span>Testimoni</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL ZOOM FOTO PRODUK (TANPA TAB BARU) -->
+  <div class="modal-backdrop" id="photoModal" style="display:none;" onclick="this.style.display='none'">
+    <div class="modal-3d" style="max-width:400px;" onclick="event.stopPropagation()">
+      <div class="modal-header info">
+        <div class="modal-title" id="photoModalTitle">Foto Produk Pembeli</div>
+      </div>
+      <div class="modal-body" style="padding:12px;">
+        <img id="photoModalImg" src="" alt="Foto Produk" style="width:100%; border-radius:12px; border:2.5px solid #000;">
+      </div>
+      <div class="modal-footer single">
+        <button class="btn-3d btn-dark" onclick="document.getElementById('photoModal').style.display='none'">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./pembukuan-rokok/config.js"></script>
+  <script>
+    (function () {
+      const CACHE_TESTI_KEY = 'KIOSM_TESTIMONI_CACHE_V1';
+      const DEFAULT_PRODUCTS = ['Happy Bold', 'Happy Mangga', 'SA Mild'];
+      const STAR_LABELS = {
+        1: '1 Bintang — Kurang Puas',
+        2: '2 Bintang — Cukup',
+        3: '3 Bintang — Lumayan Bagus',
+        4: '4 Bintang — Mantap!',
+        5: '5 Bintang — Sangat Puas!'
+      };
+
+      let selectedStars = 5;
+      let compressedPhotoDataUrl = '';
+      let allTestimonials = [];
+      let productOptions = [...DEFAULT_PRODUCTS];
+      let activeFilter = 'ALL';
+      let allowNav = false;
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+
+      function toast(message, type = 'success', icon = '✅') {
+        document.querySelectorAll('.toast-3d').forEach(e => e.remove());
+        const el = document.createElement('div');
+        el.className = `toast-3d ${type}`;
+        el.innerHTML = `<span style="font-size:22px">${icon}</span><div>${message}</div>`;
+        document.body.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.3s, transform 0.3s';
+          el.style.opacity = '0';
+          el.style.transform = 'translate(-50%, -20px)';
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      function confirm3D({ title, message, type = 'warning', icon = '⚠️', okText = 'Ya', cancelText = 'Batal', single = false }) {
+        return new Promise((resolve) => {
+          const backdrop = document.createElement('div');
+          backdrop.className = 'modal-backdrop';
+          backdrop.innerHTML = `
+            <div class="modal-3d">
+              <div class="modal-header ${type}">
+                <div class="modal-icon">${icon}</div>
+                <div class="modal-title">${title}</div>
+              </div>
+              <div class="modal-body">${message}</div>
+              <div class="modal-footer ${single ? 'single' : ''}">
+                ${single ? '' : `<button class="btn-3d btn-dark" id="mCancel">${cancelText}</button>`}
+                <button class="btn-3d ${type === 'success' ? 'btn-emerald' : 'btn-orange'}" id="mOk">${okText}</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(backdrop);
+          const close = (v) => { backdrop.remove(); resolve(v); };
+          backdrop.querySelector('#mOk').onclick = () => close(true);
+          if (!single) backdrop.querySelector('#mCancel').onclick = () => close(false);
+        });
+      }
+
+      function showLoader(msg) {
+        hideLoader();
+        const el = document.createElement('div');
+        el.id = 'testiLoader';
+        el.className = 'modal-backdrop';
+        el.innerHTML = `<div class="modal-3d" style="max-width:280px"><div class="modal-header info"><div class="modal-icon">⏳</div><div class="modal-title">Mohon Tunggu</div></div><div class="modal-body">${msg}</div></div>`;
+        document.body.appendChild(el);
+      }
+      function hideLoader() { const el = document.getElementById('testiLoader'); if (el) el.remove(); }
+
+      // Navigasi balik ke Etalase
+      document.getElementById('btnBackEtalase').onclick = () => {
+        allowNav = true;
+        window.location.replace('./index.html');
+      };
+
+      // Kebal tombol Back HP
+      function initBackGuard() {
+        try {
+          history.pushState({ testi: 1 }, '', location.href);
+          history.pushState({ testi: 2 }, '', location.href);
+        } catch (e) {}
+
+        window.addEventListener('popstate', async () => {
+          if (allowNav) return;
+          history.pushState({ testi: 'lock' }, '', location.href);
+          const pm = document.getElementById('photoModal');
+          if (pm.style.display === 'flex') { pm.style.display = 'none'; return; }
+
+          const ok = await confirm3D({
+            title: 'Proteksi Tombol Back',
+            message: 'Ingin kembali ke halaman <b>Etalase Rokok Happy</b> atau tetap melihat Testimoni?',
+            type: 'danger', icon: '🛡️', okText: 'Ke Etalase', cancelText: 'Tetap di Sini'
+          });
+          if (ok) {
+            allowNav = true;
+            window.location.replace('./index.html');
+          }
+        });
+      }
+
+      // Rating Bintang 1-5 Interaktif
+      const starBtns = document.querySelectorAll('.star-btn');
+      function setStars(val) {
+        selectedStars = Number(val);
+        starBtns.forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.val) <= selectedStars);
+        });
+        document.getElementById('starLabel').textContent = STAR_LABELS[selectedStars];
+      }
+      starBtns.forEach(b => b.onclick = () => setStars(b.dataset.val));
+
+      // Kompresi Foto Produk Otomatis (Aman untuk Google Sheets < 42KB)
+      function compressImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const maxDim = 360;
+              let w = img.width, h = img.height;
+              if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+
+              let quality = 0.65;
+              let dataUrl = canvas.toDataURL('image/jpeg', quality);
+              while (dataUrl.length > 42000 && quality > 0.2) {
+                quality -= 0.1;
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+              }
+              resolve(dataUrl);
+            };
+            img.onerror = () => reject(new Error('File bukan gambar valid.'));
+            img.src = e.target.result;
+          };
+          reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.getElementById('tFotoFile').onchange = async (e) => {
+        const file = e.target.files[0];
+        const box = document.getElementById('fotoPreviewBox');
+        if (!file) {
+          compressedPhotoDataUrl = '';
+          box.innerHTML = 'Belum ada foto dipilih.';
+          return;
+        }
+        box.innerHTML = '⏳ Memproses & mengompresi foto produk...';
+        try {
+          compressedPhotoDataUrl = await compressImage(file);
+          box.innerHTML = `<div>✅ Foto siap diunggah!</div><img src="${compressedPhotoDataUrl}" alt="Preview">`;
+          toast('Foto produk berhasil diproses!', 'success', '📸');
+        } catch (err) {
+          compressedPhotoDataUrl = '';
+          box.innerHTML = '❌ ' + err.message;
+        }
+      };
+
+      function renderProductControls() {
+        const sel = document.getElementById('tProduk');
+        sel.innerHTML = productOptions.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+
+        const pills = document.getElementById('filterPills');
+        const items = ['ALL', ...productOptions];
+        pills.innerHTML = items.map(p => `
+          <button class="pill-btn ${activeFilter === p ? 'active' : ''}" data-filter="${esc(p)}">
+            ${p === 'ALL' ? 'Semua Produk' : esc(p)}
+          </button>
+        `).join('');
+        pills.querySelectorAll('.pill-btn').forEach(btn => {
+          btn.onclick = () => {
+            activeFilter = btn.dataset.filter;
+            renderProductControls();
+            renderTestimonialsList();
+          };
+        });
+      }
+
+      function renderTestimonialsList() {
+        const total = allTestimonials.length;
+        document.getElementById('totalUlasan').textContent = total + ' Ulasan';
+
+        if (total > 0) {
+          const avg = (allTestimonials.reduce((a, b) => a + Number(b.Bintang || 5), 0) / total).toFixed(1);
+          document.getElementById('avgRating').textContent = `⭐ ${avg} / 5`;
+        } else {
+          document.getElementById('avgRating').textContent = '⭐ 5.0 / 5';
+        }
+
+        const filtered = activeFilter === 'ALL'
+          ? allTestimonials
+          : allTestimonials.filter(t => String(t.Produk) === activeFilter);
+
+        const container = document.getElementById('testiList');
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="card-3d" style="text-align:center; font-size:13px;">
+              Belum ada testimoni untuk produk ini. Jadilah pembeli pertama yang memberikan ulasan! ⭐
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map((t, idx) => {
+          const stars = '★'.repeat(Number(t.Bintang || 5)) + '☆'.repeat(5 - Number(t.Bintang || 5));
+          return `
+            <article class="testi-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong style="font-size:15px;">👤 ${esc(t.Nama_Customer)}</strong>
+                <span class="badge badge-yellow">🚬 ${esc(t.Produk)}</span>
+              </div>
+              <div class="testi-stars">${stars} <span style="font-size:11px; color:#000; text-shadow:none; font-weight:800;">(${t.Bintang}/5)</span></div>
+              <p style="font-size:13px; line-height:1.5; font-weight:600; margin-top:4px;">"${esc(t.Testimoni)}"</p>
+              ${t.Foto_Base64 ? `<img class="testi-photo" src="${t.Foto_Base64}" alt="Foto Produk" onclick="window.openPhotoZoom(${idx})">` : ''}
+              <div style="font-size:10.5px; opacity:0.7; margin-top:8px; font-weight:700;">🕒 ${esc(t.Tanggal)}</div>
+            </article>
+          `;
+        }).join('');
+
+        window.openPhotoZoom = (idx) => {
+          const item = filtered[idx];
+          if (!item || !item.Foto_Base64) return;
+          document.getElementById('photoModalTitle').textContent = `${item.Nama_Customer} • ${item.Produk}`;
+          document.getElementById('photoModalImg').src = item.Foto_Base64;
+          document.getElementById('photoModal').style.display = 'flex';
+        };
+      }
+
+      async function loadTestimonials(force = false) {
+        const gasUrl = window.APP_CONFIG && window.APP_CONFIG.GAS_URL;
+        if (!force) {
+          const cached = localStorage.getItem(CACHE_TESTI_KEY);
+          if (cached) {
+            try {
+              const parsed = JSON.parse(cached);
+              allTestimonials = parsed.testimonials || [];
+              if (parsed.products && parsed.products.length) productOptions = parsed.products.map(p => p.Nama_Produk);
+              renderProductControls();
+              renderTestimonialsList();
+            } catch (e) {}
+          }
+        }
+        if (!gasUrl) {
+          renderProductControls();
+          renderTestimonialsList();
+          return;
+        }
+        try {
+          const res = await fetch(`${gasUrl}?action=getTestimonials&t=${Date.now()}`);
+          const json = await res.json();
+          if (json.status === 'success' && json.data) {
+            localStorage.setItem(CACHE_TESTI_KEY, JSON.stringify(json.data));
+            allTestimonials = json.data.testimonials || [];
+            if (json.data.products && json.data.products.length) {
+              productOptions = json.data.products.map(p => p.Nama_Produk);
+            }
+            renderProductControls();
+            renderTestimonialsList();
+          }
+        } catch (e) {
+          renderProductControls();
+          renderTestimonialsList();
+        }
+      }
+
+      document.getElementById('btnKirimTesti').onclick = async () => {
+        const nama = document.getElementById('tNama').value.trim();
+        const produk = document.getElementById('tProduk').value;
+        const testimoni = document.getElementById('tIsi').value.trim();
+
+        if (!nama || !testimoni) {
+          return confirm3D({
+            title: 'Lengkapi Testimoni',
+            message: 'Mohon isi <b>Nama Customer</b> dan <b>Testimonial</b> Anda terlebih dahulu.',
+            type: 'warning', icon: '⚠️', okText: 'Isi Dulu', single: true
+          });
+        }
+        if (!compressedPhotoDataUrl) {
+          return confirm3D({
+            title: 'Foto Produk Wajib',
+            message: 'Silakan upload <b>Foto Produk yang sudah dibeli</b> agar testimoni lebih terpercaya.',
+            type: 'warning', icon: '📸', okText: 'Pilih Foto', single: true
+          });
+        }
+
+        const ok = await confirm3D({
+          title: 'Kirim Testimoni',
+          message: `Tayangkan testimoni bintang <b>${selectedStars}/5</b> untuk produk <b>${esc(produk)}</b> atas nama <b>${esc(nama)}</b>?`,
+          type: 'success', icon: '⭐', okText: 'Ya, Tayangkan'
+        });
+        if (!ok) return;
+
+        showLoader('Mengunggah testimoni & foto produk...');
+        try {
+          const res = await fetch(window.APP_CONFIG.GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'addTestimonial',
+              nama, produk,
+              bintang: selectedStars,
+              testimoni,
+              foto: compressedPhotoDataUrl
+            })
+          });
+          const json = await res.json();
+          hideLoader();
+          if (json.status !== 'success') throw new Error(json.message);
+
+          allTestimonials = json.data.testimonials || [];
+          localStorage.setItem(CACHE_TESTI_KEY, JSON.stringify(json.data));
+
+          // Reset Form
+          document.getElementById('tNama').value = '';
+          document.getElementById('tIsi').value = '';
+          document.getElementById('tFotoFile').value = '';
+          compressedPhotoDataUrl = '';
+          document.getElementById('fotoPreviewBox').innerHTML = 'Belum ada foto dipilih.';
+          setStars(5);
+
+          renderTestimonialsList();
+          toast(json.message, 'success', '⭐');
+        } catch (err) {
+          hideLoader();
+          confirm3D({ title: 'Gagal Mengirim', message: err.message, type: 'danger', icon: '❌', okText: 'Tutup', single: true });
+        }
+      };
+
+      document.getElementById('btnTestiRefresh').onclick = async () => {
+        const ok = await confirm3D({ title: 'Refresh Testimoni', message: 'Muat ulang ulasan pembeli terbaru?', type: 'info', icon: '🔄', okText: 'Refresh' });
+        if (!ok) return;
+        await loadTestimonials(true);
+        toast('Testimoni diperbarui!', 'success', '🔄');
+      };
+
+      document.getElementById('btnTestiCache').onclick = async () => {
+        const ok = await confirm3D({ title: 'Clear Cache', message: 'Bersihkan cache lokal & muat ulang halaman?', type: 'warning', icon: '🧹', okText: 'Ya, Bersihkan' });
+        if (!ok) return;
+        localStorage.removeItem(CACHE_TESTI_KEY);
+        if ('caches' in window) { const names = await caches.keys(); await Promise.all(names.map(n => caches.delete(n))); }
+        toast('Cache bersih! Memuat ulang...', 'success', '✨');
+        allowNav = true;
+        setTimeout(() => location.replace(location.pathname + '?v=' + Date.now()), 800);
+      };
+
+      initBackGuard();
+      loadTestimonials(false);
+    })();
+  </script>
+</body>
+</html>
