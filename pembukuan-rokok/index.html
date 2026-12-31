@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Beranda - Distributor Rokok</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <main class="content">
+      <div class="card-3d emerald">
+        <div class="section-title">
+          <span>💵 Laba Bersih Terealisasi</span>
+          <span class="badge badge-yellow">SBY • SDA • GRS</span>
+        </div>
+        <div id="totalLaba" style="font-size:28px; font-weight:900; text-shadow:2px 2px 0 #000;">Rp 0</div>
+        <div id="totalOmzet" style="font-size:13px; margin-top:6px; color:#fff212; font-weight:800;">Total Omzet Masuk: Rp 0</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">📦 Stok Gudang</div>
+          <div class="stat-value" id="stokGudangTotal">0 bks</div>
+          <div style="font-size:11px; color:#03754c; font-weight:800;" id="asetGudang">Rp 0</div>
+        </div>
+        <div class="stat-box" style="background:#fffdf0;">
+          <div class="stat-label">🚚 Titipan Reseller</div>
+          <div class="stat-value" id="stokTitipTotal">0 bks</div>
+          <div style="font-size:11px; color:#FF9c08; font-weight:800;" id="nilaiTitipan">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="card-3d">
+        <div class="section-title">
+          <span>🚬 Stok & Margin per SKU</span>
+          <span class="badge badge-emerald">3 SKU AKTIF</span>
+        </div>
+        <div id="skuList"></div>
+      </div>
+
+      <div class="card-3d orange">
+        <div class="section-title"><span>🗺️ Sebaran Titip Jual Wilayah</span></div>
+        <div id="wilayahSummary"></div>
+      </div>
+    </main>
+
+    <div id="appNav"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/core.js"></script>
+  <script>
+    function render(data) {
+      const omzet = data.setoran.reduce((a, b) => a + Number(b.Omzet || 0), 0);
+      const laba = data.setoran.reduce((a, b) => a + Number(b.Laba_Bersih || 0), 0);
+      const stokGudang = data.skus.reduce((a, b) => a + Number(b.Stok_Gudang || 0), 0);
+      const asetGudang = data.skus.reduce((a, b) => a + (Number(b.Stok_Gudang || 0) * Number(b.Harga_Beli || 0)), 0);
+
+      const aktifTitip = data.titipan.filter(t => Number(t.Sisa_Titip) > 0);
+      const stokTitip = aktifTitip.reduce((a, b) => a + Number(b.Sisa_Titip || 0), 0);
+      const nilaiTitip = aktifTitip.reduce((a, b) => a + (Number(b.Sisa_Titip || 0) * Number(b.Harga_Jual || 0)), 0);
+
+      document.getElementById('totalLaba').textContent = App.rupiah(laba);
+      document.getElementById('totalOmzet').textContent = 'Total Omzet Masuk: ' + App.rupiah(omzet);
+      document.getElementById('stokGudangTotal').textContent = stokGudang + ' bks';
+      document.getElementById('asetGudang').textContent = 'Modal: ' + App.rupiah(asetGudang);
+      document.getElementById('stokTitipTotal').textContent = stokTitip + ' bks';
+      document.getElementById('nilaiTitipan').textContent = 'Potensi: ' + App.rupiah(nilaiTitip);
+
+      document.getElementById('skuList').innerHTML = data.skus.map(s => {
+        const margin = Number(s.Harga_Jual) - Number(s.Harga_Beli);
+        return `
+          <div class="list-item">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${s.SKU} • ${s.Nama_Produk}</strong>
+              <span class="badge badge-yellow">Stok: ${s.Stok_Gudang} bks</span>
+            </div>
+            <div style="font-size:12px; margin-top:6px; display:flex; justify-content:space-between;">
+              <span>Beli: ${App.rupiah(s.Harga_Beli)}</span>
+              <span>Jual: ${App.rupiah(s.Harga_Jual)}</span>
+              <span style="color:#03754c; font-weight:900;">+${App.rupiah(margin)}/bks</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('wilayahSummary').innerHTML = window.APP_CONFIG.WILAYAH_LIST.map(w => {
+        const sisa = aktifTitip.filter(t => t.Wilayah === w).reduce((a, b) => a + Number(b.Sisa_Titip || 0), 0);
+        const omzW = data.setoran.filter(s => s.Wilayah === w).reduce((a, b) => a + Number(b.Omzet || 0), 0);
+        return `
+          <div class="list-item" style="display:flex; justify-content:space-between; align-items:center;">
+            <div><strong>${w}</strong><div style="font-size:11px;">Omzet: ${App.rupiah(omzW)}</div></div>
+            <span class="badge badge-emerald">${sisa} bks di Reseller</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    App.renderLayout('index', 'Dashboard Distributor Tunggal', render);
+    App.loadData().then(render);
+  </script>
+</body>
+</html>
