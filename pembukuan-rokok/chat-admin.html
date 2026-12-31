@@ -26,6 +26,7 @@
       font-size: 13px;
       font-weight: 600;
       white-space: pre-wrap;
+      word-break: break-word;
       box-shadow: 0 3px 0 #000;
     }
     .msg-b.cust { align-self: flex-start; background: #fefefe; }
@@ -45,7 +46,6 @@
         <button class="btn-tool btn-refresh" id="btnReloadChats">🔄 Muat</button>
       </div>
 
-      <!-- DAFTAR CHAT AKTIF -->
       <div class="card-3d" id="listSection">
         <div class="section-title">
           <span>📥 Customer Berminat</span>
@@ -54,7 +54,6 @@
         <div id="chatList">Memuat daftar obrolan...</div>
       </div>
 
-      <!-- DETAIL & BALAS CHAT -->
       <div class="card-3d" id="roomSection" style="display:none;">
         <div class="section-title">
           <span id="roomTitle">Obrolan</span>
@@ -67,8 +66,6 @@
           <button class="btn-3d btn-emerald" id="btnSendAdmin" style="width:auto; padding:10px 16px;">Kirim</button>
         </div>
       </div>
-
-      <button class="btn-3d btn-dark" onclick="App.navigate('../index.html')">🏪 Kembali ke Etalase KIOSM</button>
     </main>
 
     <div id="appNav"></div>
@@ -203,7 +200,8 @@
     document.getElementById('adminReplyInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendReply(); });
     document.getElementById('btnReloadChats').onclick = () => fetchChats(false);
 
-    App.renderLayout('index', 'Inbox Chat Marketplace', () => fetchChats(false));
+    // Tab 'chat' aktif di bottom nav
+    App.renderLayout('chat', 'Inbox Chat Marketplace', () => fetchChats(false));
     fetchChats(true);
     setInterval(() => fetchChats(true), 10000);
   </script>
