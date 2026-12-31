@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Setoran Reseller - Distributor Rokok</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <main class="content">
+      <div class="card-3d">
+        <div class="section-title">
+          <span>💰 Terima Setoran & Retur</span>
+          <span class="badge badge-emerald">UANG MASUK</span>
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Nota Titipan Aktif</label>
+          <select id="titipSelect" class="input-3d"></select>
+        </div>
+
+        <div class="stat-grid" style="margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Jumlah Laku (bks)</label>
+            <input type="number" id="qtyLaku" class="input-3d" value="0" min="0">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Jumlah Retur (bks)</label>
+            <input type="number" id="qtyRetur" class="input-3d" value="0" min="0">
+          </div>
+        </div>
+
+        <div id="previewSetor" class="card-3d yellow" style="margin-bottom:14px; padding:12px; text-align:center;">
+          <div style="font-size:12px; font-weight:800;">Uang Diterima dari Reseller:</div>
+          <div id="prevOmzet" style="font-size:20px; font-weight:900;">Rp 0</div>
+          <div id="prevLaba" style="font-size:12px; font-weight:900; color:#03754c;">Laba Bersih: Rp 0</div>
+        </div>
+
+        <button class="btn-3d btn-orange" id="btnSimpanSetor">✅ Catat Setoran Sekarang</button>
+      </div>
+
+      <div class="card-3d">
+        <div class="section-title"><span>💵 Riwayat Setoran Masuk</span></div>
+        <div id="riwayatSetor"></div>
+      </div>
+    </main>
+
+    <div id="appNav"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/core.js"></script>
+  <script>
+    let currentData = null;
+
+    function updatePreview() {
+      if (!currentData) return;
+      const idTitip = document.getElementById('titipSelect').value;
+      const item = currentData.titipan.find(t => t.ID_Titip === idTitip);
+      const laku = Number(document.getElementById('qtyLaku').value || 0);
+      if (!item) {
+        document.getElementById('prevOmzet').textContent = 'Rp 0';
+        document.getElementById('prevLaba').textContent = 'Laba Bersih: Rp 0';
+        return;
+      }
+      const omzet = laku * Number(item.Harga_Jual);
+      const laba = laku * (Number(item.Harga_Jual) - Number(item.Harga_Beli));
+      document.getElementById('prevOmzet').textContent = App.rupiah(omzet);
+      document.getElementById('prevLaba').textContent = 'Laba Bersih: ' + App.rupiah(laba);
+    }
+
+    function render(data) {
+      currentData = data;
+      const aktif = data.titipan.filter(t => Number(t.Sisa_Titip) > 0);
+      const sel = document.getElementById('titipSelect');
+      sel.innerHTML = aktif.length
+        ? aktif.map(t => `<option value="${t.ID_Titip}">${t.Nama_Reseller} (${t.Wilayah}) - ${t.Nama_Produk} [Sisa: ${t.Sisa_Titip} bks]</option>`).join('')
+        : '<option value="">-- Tidak ada titipan aktif --</option>';
+      updatePreview();
+
+      const list = document.getElementById('riwayatSetor');
+      list.innerHTML = data.setoran.length ? data.setoran.slice(0, 15).map(s => `
+        <div class="list-item">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${s.Nama_Reseller} (${s.Wilayah})</strong>
+            <span class="badge badge-emerald">+${App.rupiah(s.Omzet)}</span>
+          </div>
+          <div style="font-size:12px; margin-top:4px;">
+            ${s.SKU} • Laku: <b>${s.Qty_Laku}</b> | Retur: <b>${s.Qty_Retur}</b> • Laba: <b style="color:#03754c">${App.rupiah(s.Laba_Bersih)}</b>
+          </div>
+          <div style="font-size:10px; opacity:0.75; margin-top:2px;">${s.Tanggal}</div>
+        </div>
+      `).join('') : '<div style="text-align:center; font-size:13px; padding:10px;">Belum ada setoran masuk.</div>';
+    }
+
+    document.getElementById('titipSelect').onchange = updatePreview;
+    document.getElementById('qtyLaku').oninput = updatePreview;
+
+    document.getElementById('btnSimpanSetor').onclick = async () => {
+      const idTitip = document.getElementById('titipSelect').value;
+      const qtyLaku = Number(document.getElementById('qtyLaku').value || 0);
+      const qtyRetur = Number(document.getElementById('qtyRetur').value || 0);
+
+      if (!idTitip || (qtyLaku + qtyRetur <= 0)) {
+        return App.confirm3D({ title: 'Input Tidak Valid', message: 'Pilih nota titipan dan isi jumlah laku atau retur.', type: 'warning', icon: '⚠️', okText: 'Oke', single: true });
+      }
+
+      const item = currentData.titipan.find(t => t.ID_Titip === idTitip);
+      const omzet = qtyLaku * Number(item.Harga_Jual);
+
+      const ok = await App.confirm3D({
+        title: 'Konfirmasi Terima Setoran',
+        message: `Terima setoran <b>${item.Nama_Reseller}</b>?<br>Laku: <b>${qtyLaku} bks</b> | Retur: <b>${qtyRetur} bks</b><br>Uang Masuk: <b>${App.rupiah(omzet)}</b>`,
+        type: 'success',
+        icon: '💰',
+        okText: 'Ya, Terima Uang'
+      });
+      if (!ok) return;
+
+      try {
+        const res = await App.postAction({ action: 'addSetoran', idTitip, qtyLaku, qtyRetur });
+        document.getElementById('qtyLaku').value = 0;
+        document.getElementById('qtyRetur').value = 0;
+        render(res.data);
+        App.toast(res.message, 'success', '💰');
+      } catch (e) {
+        App.confirm3D({ title: 'Setoran Ditolak', message: e.message, type: 'danger', icon: '❌', okText: 'Cek Lagi', single: true });
+      }
+    };
+
+    App.renderLayout('setoran', 'Penagihan Setoran & Retur', render);
+    App.loadData().then(render);
+  </script>
+</body>
+</html>
