@@ -2,7 +2,6 @@ window.App = (function () {
   let isDirtyForm = false;
   let allowExit = false;
 
-  // Data default untuk Mode Simulasi jika GAS_URL belum diisi
   const DEFAULT_DATA = {
     skus: [
       { SKU: 'SKU-01', Nama_Produk: 'Happy Bold', Harga_Beli: 8200, Harga_Jual: 8700, Stok_Gudang: 100 },
@@ -10,9 +9,7 @@ window.App = (function () {
       { SKU: 'SKU-03', Nama_Produk: 'SA Mild', Harga_Beli: 9000, Harga_Jual: 10200, Stok_Gudang: 100 }
     ],
     resellers: [
-      { ID_Reseller: 'RSL-001', Nama_Reseller: 'Toko Berkah Jaya', Wilayah: 'Surabaya', No_WA: '081234567890', Alamat: 'Rungkut' },
-      { ID_Reseller: 'RSL-002', Nama_Reseller: 'Warung Maju', Wilayah: 'Sidoarjo', No_WA: '081298765432', Alamat: 'Waru' },
-      { ID_Reseller: 'RSL-003', Nama_Reseller: 'Agen Gresik Kota', Wilayah: 'Gresik', No_WA: '085611223344', Alamat: 'Manyar' }
+      { ID_Reseller: 'RSL-001', Nama_Reseller: 'Toko Berkah Jaya', Wilayah: 'Surabaya', No_WA: '081234567890', Alamat: 'Rungkut' }
     ],
     kulakan: [],
     titipan: [],
@@ -24,9 +21,6 @@ window.App = (function () {
     return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
   }
 
-  // ========================================================
-  // 1. SISTEM NOTIFIKASI & KONFIRMASI 3D NON-FLAT
-  // ========================================================
   function toast(message, type = 'success', icon = '✅') {
     document.querySelectorAll('.toast-3d').forEach(e => e.remove());
     const el = document.createElement('div');
@@ -59,12 +53,7 @@ window.App = (function () {
         </div>
       `;
       document.body.appendChild(backdrop);
-
-      const close = (val) => {
-        backdrop.remove();
-        resolve(val);
-      };
-
+      const close = (val) => { backdrop.remove(); resolve(val); };
       backdrop.querySelector('#mOk').onclick = () => close(true);
       if (!single) backdrop.querySelector('#mCancel').onclick = () => close(false);
     });
@@ -92,33 +81,25 @@ window.App = (function () {
     if (el) el.remove();
   }
 
-  // ========================================================
-  // 2. PROTEKSI TOMBOL BACK HP (KEBAL BACK & ANTI KELUAR HOME)
-  // ========================================================
   function initBackGuard() {
-    // Suntikkan 2 lapis history state agar tombol Back HP tertahan di halaman ini
-    const lockHistory = () => {
-      try {
-        history.pushState({ guard: 'layer1', page: location.pathname }, '', location.href);
-        history.pushState({ guard: 'layer2', page: location.pathname }, '', location.href);
-      } catch (e) {}
-    };
-    lockHistory();
+    try {
+      history.pushState({ guard: 'layer1', page: location.pathname }, '', location.href);
+      history.pushState({ guard: 'layer2', page: location.pathname }, '', location.href);
+    } catch (e) {}
 
     window.addEventListener('popstate', async () => {
       if (allowExit) return;
-      // Langsung dorong kembali state agar tidak keluar ke Home HP
       history.pushState({ guard: 'locked', page: location.pathname }, '', location.href);
 
-      const isHome = location.pathname.endsWith('index.html') || location.pathname.endsWith('/');
+      const isHome = location.pathname.endsWith('index.html') || location.pathname.endsWith('/pembukuan-rokok/');
       const ok = await confirm3D({
         title: 'Proteksi Tombol Back',
         message: isHome
-          ? 'Tombol Back HP terdeteksi! Anda tetap aman di dalam aplikasi agar tidak keluar tanpa sengaja.'
-          : 'Tombol Back HP ditahan agar tidak langsung kembali ke Home HP. Ingin pindah ke Dashboard Utama atau tetap di halaman ini?',
+          ? 'Tombol Back HP ditahan agar tidak keluar tanpa sengaja. Gunakan tombol Keluar di kanan atas jika ingin ke Marketplace.'
+          : 'Tombol Back HP ditahan agar tidak langsung kembali ke Home HP. Pindah ke Beranda Admin atau tetap di sini?',
         type: 'danger',
         icon: '🛡️',
-        okText: isHome ? 'Tetap di Apps' : 'Ke Dashboard',
+        okText: isHome ? 'Tetap di Admin' : 'Ke Beranda',
         cancelText: 'Tetap di Sini',
         single: isHome
       });
@@ -131,13 +112,11 @@ window.App = (function () {
       }
     });
 
-    // Tandai jika user sedang mengetik di form
     document.addEventListener('input', () => { isDirtyForm = true; });
   }
 
-  // Navigasi Aman Halaman A -> Halaman B
   async function navigate(targetUrl) {
-    if (location.pathname.endsWith(targetUrl)) return;
+    if (location.pathname.endsWith('/' + targetUrl)) return;
 
     if (isDirtyForm) {
       const ok = await confirm3D({
@@ -152,13 +131,28 @@ window.App = (function () {
     }
 
     allowExit = true;
-    // Gunakan location.replace agar riwayat back HP tidak menumpuk dan tidak mudah terlempar ke Home
     window.location.replace(targetUrl);
   }
 
-  // ========================================================
-  // 3. DATA ENGINE (GOOGLE SHEETS + CACHE + REFRESH + CLEAR CACHE)
-  // ========================================================
+  async function doLogout() {
+    const ok = await confirm3D({
+      title: 'Logout Admin KIOSM',
+      message: 'Keluar dari Dashboard Pembukuan dan kembali ke halaman Marketplace <b>kiosm.shop</b>?',
+      type: 'danger',
+      icon: '🚪',
+      okText: 'Ya, Logout',
+      cancelText: 'Batal'
+    });
+    if (!ok) return;
+
+    sessionStorage.clear();
+    toast('Logout berhasil! Kembali ke Marketplace KIOSM...', 'success', '🏪');
+    allowExit = true;
+    setTimeout(() => {
+      window.location.replace('../index.html');
+    }, 650);
+  }
+
   async function loadData(forceRefresh = false) {
     const cacheKey = window.APP_CONFIG.CACHE_KEY;
     const gasUrl = window.APP_CONFIG.GAS_URL;
@@ -199,65 +193,10 @@ window.App = (function () {
     const gasUrl = window.APP_CONFIG.GAS_URL;
     const cacheKey = window.APP_CONFIG.CACHE_KEY;
 
-    // Mode Simulasi Lokal jika GAS_URL belum diatur
     if (!gasUrl) {
-      const data = await loadData(false);
-      const now = new Date().toLocaleString('id-ID');
-      let msg = 'Berhasil disimpan (Mode Simulasi Lokal)!';
-
-      if (payload.action === 'addReseller') {
-        const id = 'RSL-' + String(data.resellers.length + 1).padStart(3, '0');
-        data.resellers.push({ ID_Reseller: id, Nama_Reseller: payload.nama, Wilayah: payload.wilayah, No_WA: payload.wa, Alamat: payload.alamat });
-        msg = `Reseller ${payload.nama} ditambahkan!`;
-      } else if (payload.action === 'addKulakan') {
-        const sku = data.skus.find(s => s.SKU === payload.sku);
-        const qty = Number(payload.qty);
-        sku.Stok_Gudang = Number(sku.Stok_Gudang) + qty;
-        data.kulakan.unshift({ ID_Trx: 'PBR-' + Date.now(), Tanggal: now, SKU: sku.SKU, Nama_Produk: sku.Nama_Produk, Qty: qty, Harga_Beli: sku.Harga_Beli, Total_Belanja: qty * sku.Harga_Beli, Catatan: payload.catatan });
-        msg = `Stok ${sku.Nama_Produk} +${qty} bks berhasil disimpan!`;
-      } else if (payload.action === 'addTitipJual') {
-        const sku = data.skus.find(s => s.SKU === payload.sku);
-        const qty = Number(payload.qty);
-        if (Number(sku.Stok_Gudang) < qty) throw new Error(`Stok gudang kurang! Sisa: ${sku.Stok_Gudang} bks.`);
-        sku.Stok_Gudang = Number(sku.Stok_Gudang) - qty;
-        data.titipan.unshift({
-          ID_Titip: 'TTP-' + Date.now(), Tanggal: now,
-          ID_Reseller: payload.idReseller, Nama_Reseller: payload.namaReseller, Wilayah: payload.wilayah,
-          SKU: sku.SKU, Nama_Produk: sku.Nama_Produk, Qty_Titip: qty, Qty_Laku: 0, Qty_Retur: 0, Sisa_Titip: qty,
-          Harga_Beli: sku.Harga_Beli, Harga_Jual: sku.Harga_Jual, Status: 'AKTIF'
-        });
-        msg = `Titip jual ${qty} bks ${sku.Nama_Produk} ke ${payload.namaReseller} sukses!`;
-      } else if (payload.action === 'addSetoran') {
-        const item = data.titipan.find(t => t.ID_Titip === payload.idTitip);
-        const laku = Number(payload.qtyLaku || 0);
-        const retur = Number(payload.qtyRetur || 0);
-        if (laku + retur <= 0) throw new Error('Isi jumlah laku atau retur!');
-        if (laku + retur > Number(item.Sisa_Titip)) throw new Error('Jumlah melebihi sisa titipan!');
-        item.Qty_Laku = Number(item.Qty_Laku) + laku;
-        item.Qty_Retur = Number(item.Qty_Retur) + retur;
-        item.Sisa_Titip = Number(item.Sisa_Titip) - laku - retur;
-        item.Status = item.Sisa_Titip === 0 ? 'LUNAS' : 'AKTIF';
-        if (retur > 0) {
-          const sku = data.skus.find(s => s.SKU === item.SKU);
-          sku.Stok_Gudang = Number(sku.Stok_Gudang) + retur;
-        }
-        const omzet = laku * Number(item.Harga_Jual);
-        const hpp = laku * Number(item.Harga_Beli);
-        const laba = omzet - hpp;
-        data.setoran.unshift({
-          ID_Setor: 'STR-' + Date.now(), Tanggal: now, ID_Titip: item.ID_Titip,
-          Nama_Reseller: item.Nama_Reseller, Wilayah: item.Wilayah, SKU: item.SKU,
-          Qty_Laku: laku, Qty_Retur: retur, Omzet: omzet, HPP: hpp, Laba_Bersih: laba
-        });
-        msg = `Setoran ${item.Nama_Reseller} masuk ${rupiah(omzet)} (Laba ${rupiah(laba)})!`;
-      }
-
-      localStorage.setItem(cacheKey, JSON.stringify(data));
-      isDirtyForm = false;
-      return { data, message: msg };
+      throw new Error('GAS_URL di config.js belum diisi.');
     }
 
-    // Mode Live Google Apps Script (text/plain agar bebas blokir CORS dari GitHub Pages)
     showLoading('Menyimpan ke Google Sheets...');
     try {
       const res = await fetch(gasUrl, {
@@ -295,7 +234,7 @@ window.App = (function () {
   async function doClearCache() {
     const ok = await confirm3D({
       title: 'Clear Cache Aplikasi',
-      message: 'Hapus seluruh cache lokal & muat ulang aplikasi agar bebas bug dan tampilan selalu versi terbaru?',
+      message: 'Hapus seluruh cache lokal & muat ulang aplikasi agar selalu versi terbaru?',
       type: 'warning',
       icon: '🧹',
       okText: 'Ya, Bersihkan',
@@ -303,7 +242,7 @@ window.App = (function () {
     });
     if (!ok) return;
 
-    localStorage.clear();
+    localStorage.removeItem(window.APP_CONFIG.CACHE_KEY);
     sessionStorage.clear();
     if ('caches' in window) {
       const names = await caches.keys();
@@ -313,40 +252,42 @@ window.App = (function () {
     allowExit = true;
     setTimeout(() => {
       window.location.replace(location.pathname + '?v=' + Date.now());
-    }, 900);
+    }, 850);
   }
 
-  // Render Topbar & Bottom Nav otomatis di semua halaman MPA
   function renderLayout(activePage, subtitle, onRefreshCallback) {
     initBackGuard();
     const header = document.getElementById('appHeader');
     if (header) {
       header.innerHTML = `
         <header class="topbar">
-          <div>
-            <div class="brand-title">🚬 ${window.APP_CONFIG.APP_NAME}</div>
-            <div class="brand-sub">${subtitle} ${window.APP_CONFIG.GAS_URL ? '• LIVE' : '• DEMO LOKAL'}</div>
+          <div style="min-width:0;">
+            <div class="brand-title" style="font-size:15px;">🚬 ${window.APP_CONFIG.APP_NAME}</div>
+            <div class="brand-sub" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${subtitle}</div>
           </div>
-          <div class="top-actions">
-            <button class="btn-tool btn-refresh" id="btnGlobalRefresh">🔄 Refresh</button>
-            <button class="btn-tool btn-cache" id="btnGlobalCache">🧹 Cache</button>
+          <div class="top-actions" style="gap:5px; flex-shrink:0;">
+            <button class="btn-tool btn-refresh" id="btnGlobalRefresh" title="Refresh">🔄</button>
+            <button class="btn-tool btn-cache" id="btnGlobalCache" title="Clear Cache">🧹</button>
+            <button class="btn-tool btn-logout" id="btnGlobalLogout" title="Logout ke Marketplace">🚪 Keluar</button>
           </div>
         </header>
       `;
       document.getElementById('btnGlobalRefresh').onclick = () => doRefresh(onRefreshCallback);
       document.getElementById('btnGlobalCache').onclick = () => doClearCache();
+      document.getElementById('btnGlobalLogout').onclick = () => doLogout();
     }
 
     const nav = document.getElementById('appNav');
     if (nav) {
       const menus = [
-        { id: 'index', url: 'index.html', ico: '📊', label: 'Beranda' },
-        { id: 'stok', url: 'stok.html', ico: '🏭', label: 'Pabrik' },
-        { id: 'titip', url: 'titip-jual.html', ico: '📦', label: 'Titip Jual' },
-        { id: 'setoran', url: 'setoran.html', ico: '💰', label: 'Setoran' },
-        { id: 'laporan', url: 'laporan.html', ico: '📑', label: 'Laporan' }
+        { id: 'index',   url: 'index.html',      ico: '📊', label: 'Beranda' },
+        { id: 'stok',    url: 'stok.html',       ico: '🏭', label: 'Pabrik' },
+        { id: 'titip',   url: 'titip-jual.html', ico: '📦', label: 'Titip' },
+        { id: 'setoran', url: 'setoran.html',    ico: '💰', label: 'Setor' },
+        { id: 'chat',    url: 'chat-admin.html', ico: '💬', label: 'Chat' },
+        { id: 'laporan', url: 'laporan.html',    ico: '📑', label: 'Laporan' }
       ];
-      nav.innerHTML = `<nav class="bottom-nav">${menus.map(m => `
+      nav.innerHTML = `<nav class="bottom-nav nav-6">${menus.map(m => `
         <button class="nav-item ${activePage === m.id ? 'active' : ''}" data-url="${m.url}">
           <span class="ico">${m.ico}</span><span>${m.label}</span>
         </button>
@@ -358,5 +299,5 @@ window.App = (function () {
     }
   }
 
-  return { rupiah, toast, confirm3D, loadData, postAction, renderLayout, navigate };
+  return { rupiah, toast, confirm3D, loadData, postAction, renderLayout, navigate, doLogout };
 })();
