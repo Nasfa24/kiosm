@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Laporan & Reseller - Distributor Rokok</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <main class="content">
+      <div class="card-3d emerald">
+        <div class="section-title"><span>📈 Ringkasan Pembukuan Progresif</span></div>
+        <div id="ringkasanKeuangan" style="font-size:13px; line-height:1.9;"></div>
+      </div>
+
+      <div class="card-3d">
+        <div class="section-title">
+          <span>➕ Tambah Reseller Baru</span>
+          <span class="badge badge-yellow">SBY • SDA • GRS</span>
+        </div>
+        <div class="form-group">
+          <label>Nama Toko / Reseller</label>
+          <input type="text" id="rNama" class="input-3d" placeholder="Contoh: Toko Sumber Makmur">
+        </div>
+        <div class="form-group">
+          <label>Wilayah Penjualan</label>
+          <select id="rWilayah" class="input-3d">
+            <option value="Surabaya">Surabaya</option>
+            <option value="Sidoarjo">Sidoarjo</option>
+            <option value="Gresik">Gresik</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>No. WhatsApp</label>
+          <input type="tel" id="rWa" class="input-3d" placeholder="08xxxxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>Alamat Singkat</label>
+          <input type="text" id="rAlamat" class="input-3d" placeholder="Kecamatan / Jalan">
+        </div>
+        <button class="btn-3d btn-emerald" id="btnAddReseller">👤 Simpan Reseller Baru</button>
+      </div>
+
+      <div class="card-3d">
+        <div class="section-title"><span>🏪 Daftar Reseller Aktif</span></div>
+        <div id="daftarReseller"></div>
+      </div>
+    </main>
+
+    <div id="appNav"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/core.js"></script>
+  <script>
+    function render(data) {
+      const totalKulakan = data.kulakan.reduce((a, b) => a + Number(b.Total_Belanja || 0), 0);
+      const totalOmzet = data.setoran.reduce((a, b) => a + Number(b.Omzet || 0), 0);
+      const totalHpp = data.setoran.reduce((a, b) => a + Number(b.HPP || 0), 0);
+      const totalLaba = data.setoran.reduce((a, b) => a + Number(b.Laba_Bersih || 0), 0);
+      const totalLakuBks = data.setoran.reduce((a, b) => a + Number(b.Qty_Laku || 0), 0);
+
+      document.getElementById('ringkasanKeuangan').innerHTML = `
+        <div>• Total Belanja Pabrik: <b>${App.rupiah(totalKulakan)}</b></div>
+        <div>• Total Terjual Lunas: <b>${totalLakuBks} bungkus</b></div>
+        <div>• Total Omzet Masuk: <b>${App.rupiah(totalOmzet)}</b></div>
+        <div>• Total HPP Terjual: <b>${App.rupiah(totalHpp)}</b></div>
+        <div style="margin-top:6px; padding-top:6px; border-top:2px dashed #fff212; color:#fff212; font-size:16px;">
+          <b>🏆 LABA BERSIH: ${App.rupiah(totalLaba)}</b>
+        </div>
+      `;
+
+      document.getElementById('daftarReseller').innerHTML = data.resellers.map(r => `
+        <div class="list-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${r.Nama_Reseller}</strong>
+            <span class="badge badge-orange">${r.Wilayah}</span>
+          </div>
+          <div style="font-size:12px; margin-top:4px;">📱 ${r.No_WA || '-'} • 📍 ${r.Alamat || '-'}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btnAddReseller').onclick = async () => {
+      const nama = document.getElementById('rNama').value.trim();
+      const wilayah = document.getElementById('rWilayah').value;
+      const wa = document.getElementById('rWa').value.trim();
+      const alamat = document.getElementById('rAlamat').value.trim();
+
+      if (!nama) {
+        return App.confirm3D({ title: 'Nama Wajib Diisi', message: 'Masukkan nama toko/reseller terlebih dahulu.', type: 'warning', icon: '⚠️', okText: 'Oke', single: true });
+      }
+
+      const ok = await App.confirm3D({
+        title: 'Tambah Reseller',
+        message: `Daftarkan <b>${nama}</b> di wilayah <b>${wilayah}</b>?`,
+        type: 'info',
+        icon: '🏪',
+        okText: 'Ya, Daftarkan'
+      });
+      if (!ok) return;
+
+      try {
+        const res = await App.postAction({ action: 'addReseller', nama, wilayah, wa, alamat });
+        document.getElementById('rNama').value = '';
+        document.getElementById('rWa').value = '';
+        document.getElementById('rAlamat').value = '';
+        render(res.data);
+        App.toast(res.message, 'success', '🏪');
+      } catch (e) {
+        App.confirm3D({ title: 'Gagal', message: e.message, type: 'danger', icon: '❌', okText: 'Tutup', single: true });
+      }
+    };
+
+    App.renderLayout('laporan', 'Laporan Keuangan & Reseller', render);
+    App.loadData().then(render);
+  </script>
+</body>
+</html>
