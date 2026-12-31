@@ -6,7 +6,6 @@
   <title>KIOSM • Etalase Resmi Rokok Happy</title>
   <link rel="stylesheet" href="./pembukuan-rokok/assets/style.css">
   <style>
-    /* Pintu rahasia huruf M menyatu alami tanpa kursor jari */
     .secret-m {
       display: inline-block;
       cursor: default;
@@ -22,8 +21,6 @@
       border-radius: 20px;
       padding: 18px 16px;
       box-shadow: 0 7px 0 #000000, 0 14px 24px rgba(0,0,0,0.22);
-      position: relative;
-      overflow: hidden;
     }
 
     .hero-tag {
@@ -69,52 +66,23 @@
       text-align: center;
       font-weight: 900;
       box-shadow: 4px 5px 0 #000000;
-      position: relative;
     }
 
     .pack-bold   { background: linear-gradient(145deg, #242424, #000000); color: #fff212; }
     .pack-mangga { background: linear-gradient(145deg, #ffb63d, #FF9c08); color: #000000; }
     .pack-mild   { background: linear-gradient(145deg, #06a36c, #03754c); color: #fefefe; }
 
-    .pack-top {
-      font-size: 9px;
-      border-bottom: 1.5px solid currentColor;
-      padding-bottom: 4px;
-      letter-spacing: 0.5px;
-    }
+    .pack-top { font-size: 9px; border-bottom: 1.5px solid currentColor; padding-bottom: 4px; letter-spacing: 0.5px; }
+    .pack-mid { font-size: 13px; line-height: 1.1; text-transform: uppercase; }
+    .pack-bot { font-size: 8px; opacity: 0.9; background: rgba(255,255,255,0.16); border-radius: 5px; padding: 2px 3px; }
 
-    .pack-mid {
-      font-size: 13px;
-      line-height: 1.1;
-      text-transform: uppercase;
-    }
+    .price-tag { font-size: 20px; font-weight: 900; color: #03754c; margin: 4px 0; }
+    .pin-input { text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: 900; }
 
-    .pack-bot {
-      font-size: 8px;
-      opacity: 0.9;
-      background: rgba(255,255,255,0.16);
-      border-radius: 5px;
-      padding: 2px 3px;
-    }
-
-    .price-tag {
-      font-size: 20px;
-      font-weight: 900;
-      color: #03754c;
-      margin: 4px 0;
-    }
-
-    .pin-input {
-      text-align: center;
-      font-size: 24px;
-      letter-spacing: 8px;
-      font-weight: 900;
-    }
-
-    /* Tombol Mengambang Lanjutkan Chat */
+    /* Tombol Mengambang Lanjutkan Chat (di atas bottom nav) */
     .fab-chat {
       position: fixed;
-      bottom: 18px;
+      bottom: 82px;
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 32px);
@@ -124,7 +92,7 @@
       color: #000000;
       border: 3px solid #000000;
       border-radius: 16px;
-      padding: 13px 16px;
+      padding: 12px 16px;
       font-size: 13px;
       font-weight: 900;
       display: none;
@@ -134,7 +102,6 @@
       box-shadow: 0 6px 0 #000000, 0 14px 28px rgba(0,0,0,0.3);
     }
 
-    /* Overlay Panel Chat In-Page (Tanpa Tab Baru) */
     .chat-overlay {
       position: fixed;
       inset: 0;
@@ -164,10 +131,7 @@
       animation: slideUp 0.25s ease;
     }
 
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
     .chat-head {
       background: linear-gradient(145deg, #059662, #03754c);
@@ -215,27 +179,9 @@
       box-shadow: 0 4px 0 #000000;
     }
 
-    .bubble.customer {
-      align-self: flex-end;
-      background: linear-gradient(180deg, #fff86e, #fff212);
-      color: #000000;
-      border-bottom-right-radius: 4px;
-    }
-
-    .bubble.admin {
-      align-self: flex-start;
-      background: #fefefe;
-      color: #000000;
-      border-bottom-left-radius: 4px;
-    }
-
-    .bubble-meta {
-      font-size: 10px;
-      font-weight: 800;
-      opacity: 0.7;
-      margin-top: 5px;
-      display: block;
-    }
+    .bubble.customer { align-self: flex-end; background: linear-gradient(180deg, #fff86e, #fff212); color: #000000; border-bottom-right-radius: 4px; }
+    .bubble.admin    { align-self: flex-start; background: #fefefe; color: #000000; border-bottom-left-radius: 4px; }
+    .bubble-meta { font-size: 10px; font-weight: 800; opacity: 0.7; margin-top: 5px; display: block; }
 
     .chat-input-bar {
       padding: 10px 12px;
@@ -257,8 +203,8 @@
   </style>
 </head>
 <body>
-  <div class="app-shell" style="padding-bottom: 84px;">
-    <!-- HEADER MARKETPLACE KIOSM (KLIK 5x HURUF "M" + PIN UNTUK ADMIN) -->
+  <div class="app-shell" style="padding-bottom: 145px;">
+    <!-- HEADER MARKETPLACE KIOSM (KLIK 5x HURUF "M" + PIN 085085) -->
     <header class="topbar">
       <div>
         <div class="brand-title" style="font-size:20px; letter-spacing:1px;">
@@ -273,7 +219,6 @@
     </header>
 
     <main class="content">
-      <!-- HERO BANNER -->
       <section class="hero-banner">
         <span class="hero-tag">🔥 DISTRIBUTOR TUNGGAL PABRIK</span>
         <h1 style="font-size:22px; font-weight:900; line-height:1.2; text-shadow:2px 2px 0 #000;">
@@ -284,7 +229,6 @@
         </p>
       </section>
 
-      <!-- BANNER INFO -->
       <div class="card-3d yellow" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
         <span style="font-size:24px;">💬</span>
         <div style="font-size:13px; font-weight:900; line-height:1.4;">
@@ -292,7 +236,6 @@
         </div>
       </div>
 
-      <!-- ETALASE PRODUK -->
       <div class="section-title" style="margin-bottom:-4px;">
         <span>🛒 Katalog Produk Pilihan</span>
         <span class="badge badge-emerald" id="countSku">Memuat...</span>
@@ -305,9 +248,19 @@
       <span>💬 Buka Chat Aktif Anda</span>
       <span class="badge badge-orange" id="fabCountdown">Sisa 3h</span>
     </button>
+
+    <!-- NAVIGASI BAWAH MARKETPLACE (ETALASE & TESTIMONI) -->
+    <nav class="bottom-nav nav-2">
+      <button class="nav-item active" onclick="return false;">
+        <span class="ico">🛒</span><span>Etalase</span>
+      </button>
+      <button class="nav-item" id="btnGoTestimoni">
+        <span class="ico">⭐</span><span>Testimoni</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- MODAL FORM MINAT (NAMA + WA + SERLOK GPS) TANPA TAB BARU -->
+  <!-- MODAL FORM MINAT (NAMA + WA + SERLOK GPS) -->
   <div class="modal-backdrop" id="interestModal" style="display:none; align-items:center;">
     <div class="modal-3d" style="max-width:400px; max-height:92vh; overflow-y:auto;">
       <div class="modal-header success">
@@ -370,7 +323,6 @@
     </div>
   </div>
 
-  <!-- MUAT KONFIGURASI GAS_URL YANG SUDAH ADA -->
   <script src="./pembukuan-rokok/config.js"></script>
   <script>
     (function () {
@@ -387,27 +339,16 @@
       let capturedGps = { koordinat: '', mapsLink: '' };
       let activeChat = null;
       let pollTimer = null;
-
-      // Counter klik 5x huruf "M"
       let secretMClicks = 0;
       let secretMTimer = null;
+      let allowNav = false;
 
-      function rupiah(n) {
-        return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-      }
-
-      function escapeHtml(str) {
-        return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-      }
-
+      function rupiah(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+      function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
       function linkify(text) {
-        const safe = escapeHtml(text);
-        return safe.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color:#03754c;font-weight:900;text-decoration:underline;">📍 Buka Lokasi di Maps</a>');
+        return escapeHtml(text).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color:#03754c;font-weight:900;text-decoration:underline;">📍 Buka Lokasi di Maps</a>');
       }
 
-      // =====================================================
-      // NOTIFIKASI & KONFIRMASI 3D NON-FLAT
-      // =====================================================
       function toast(message, type = 'success', icon = '✅') {
         document.querySelectorAll('.toast-3d').forEach(e => e.remove());
         const el = document.createElement('div');
@@ -451,24 +392,19 @@
         const el = document.createElement('div');
         el.id = 'mktLoader';
         el.className = 'modal-backdrop';
-        el.innerHTML = `
-          <div class="modal-3d" style="max-width:280px">
-            <div class="modal-header info">
-              <div class="modal-icon">⏳</div>
-              <div class="modal-title">Mohon Tunggu</div>
-            </div>
-            <div class="modal-body">${msg}</div>
-          </div>`;
+        el.innerHTML = `<div class="modal-3d" style="max-width:280px"><div class="modal-header info"><div class="modal-icon">⏳</div><div class="modal-title">Mohon Tunggu</div></div><div class="modal-body">${msg}</div></div>`;
         document.body.appendChild(el);
       }
+      function hideLoader() { const el = document.getElementById('mktLoader'); if (el) el.remove(); }
 
-      function hideLoader() {
-        const el = document.getElementById('mktLoader');
-        if (el) el.remove();
-      }
+      // Pindah ke halaman Testimoni (MPA)
+      document.getElementById('btnGoTestimoni').onclick = () => {
+        allowNav = true;
+        window.location.replace('./testimoni.html');
+      };
 
       // =====================================================
-      // PINTU RAHASIA ADMIN: KLIK 5x HURUF "M" -> PIN "085085"
+      // PINTU RAHASIA ADMIN: 5x KLIK "M" -> PIN "085085"
       // =====================================================
       function openAdminMenuModal() {
         const backdrop = document.createElement('div');
@@ -493,12 +429,8 @@
           </div>
         `;
         document.body.appendChild(backdrop);
-        backdrop.querySelector('#goPembukuan').onclick = () => {
-          window.location.replace('./pembukuan-rokok/index.html');
-        };
-        backdrop.querySelector('#goChatAdmin').onclick = () => {
-          window.location.replace('./pembukuan-rokok/chat-admin.html');
-        };
+        backdrop.querySelector('#goPembukuan').onclick = () => { allowNav = true; window.location.replace('./pembukuan-rokok/index.html'); };
+        backdrop.querySelector('#goChatAdmin').onclick = () => { allowNav = true; window.location.replace('./pembukuan-rokok/chat-admin.html'); };
         backdrop.querySelector('#closeGate').onclick = () => backdrop.remove();
       }
 
@@ -533,8 +465,7 @@
         setTimeout(() => pinInput.focus(), 80);
 
         const checkPin = () => {
-          const val = pinInput.value.trim();
-          if (val === ADMIN_PIN) {
+          if (pinInput.value.trim() === ADMIN_PIN) {
             backdrop.remove();
             toast('PIN benar! Selamat datang Admin KIOSM.', 'success', '🔓');
             openAdminMenuModal();
@@ -548,9 +479,7 @@
 
         backdrop.querySelector('#btnPinSubmit').onclick = checkPin;
         backdrop.querySelector('#btnPinCancel').onclick = () => backdrop.remove();
-        pinInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') checkPin();
-        });
+        pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkPin(); });
       }
 
       document.getElementById('secretAdminM').onclick = () => {
@@ -560,7 +489,6 @@
           secretMClicks = 0;
           openAdminPinModal();
         } else {
-          // Reset hitungan jika jeda antar klik lebih dari 3 detik
           secretMTimer = setTimeout(() => { secretMClicks = 0; }, 3000);
         }
       };
@@ -575,6 +503,7 @@
         } catch (e) {}
 
         window.addEventListener('popstate', async () => {
+          if (allowNav) return;
           history.pushState({ mkt: 'lock' }, '', location.href);
           const chatEl = document.getElementById('chatOverlay');
           const intEl = document.getElementById('interestModal');
@@ -595,10 +524,7 @@
           await confirm3D({
             title: 'Tetap di KIOSM',
             message: 'Tombol Back HP ditahan agar Anda tidak keluar dari Etalase Rokok Happy tanpa sengaja.',
-            type: 'danger',
-            icon: '🛡️',
-            okText: 'Lanjut Belanja',
-            single: true
+            type: 'danger', icon: '🛡️', okText: 'Lanjut Belanja', single: true
           });
         });
       }
@@ -650,11 +576,7 @@
         }).join('');
 
         document.querySelectorAll('.btn-minat').forEach(btn => {
-          btn.onclick = () => openInterestForm({
-            sku: btn.dataset.sku,
-            nama: btn.dataset.nama,
-            harga: btn.dataset.harga
-          });
+          btn.onclick = () => openInterestForm({ sku: btn.dataset.sku, nama: btn.dataset.nama, harga: btn.dataset.harga });
         });
       }
 
@@ -662,14 +584,9 @@
         const gasUrl = window.APP_CONFIG && window.APP_CONFIG.GAS_URL;
         if (!force) {
           const cached = localStorage.getItem(CATALOG_CACHE_KEY);
-          if (cached) {
-            try { renderCatalog(JSON.parse(cached)); } catch (e) {}
-          }
+          if (cached) { try { renderCatalog(JSON.parse(cached)); } catch (e) {} }
         }
-        if (!gasUrl) {
-          renderCatalog(FALLBACK_PRODUCTS);
-          return;
-        }
+        if (!gasUrl) { renderCatalog(FALLBACK_PRODUCTS); return; }
         try {
           const res = await fetch(`${gasUrl}?action=getCatalog&t=${Date.now()}`);
           const json = await res.json();
@@ -679,13 +596,11 @@
           } else {
             renderCatalog(FALLBACK_PRODUCTS);
           }
-        } catch (e) {
-          renderCatalog(FALLBACK_PRODUCTS);
-        }
+        } catch (e) { renderCatalog(FALLBACK_PRODUCTS); }
       }
 
       // =====================================================
-      // FORM MINAT + AMBIL SERLOK GPS TERKINI
+      // FORM MINAT + SERLOK GPS + CHAT 3 HARI
       // =====================================================
       function openInterestForm(prod) {
         selectedProduct = prod;
@@ -696,17 +611,12 @@
         document.getElementById('interestModal').style.display = 'flex';
       }
 
-      document.getElementById('btnCloseInterest').onclick = () => {
-        document.getElementById('interestModal').style.display = 'none';
-      };
+      document.getElementById('btnCloseInterest').onclick = () => { document.getElementById('interestModal').style.display = 'none'; };
 
       document.getElementById('btnGetGps').onclick = () => {
         const statusEl = document.getElementById('gpsStatus');
-        if (!navigator.geolocation) {
-          statusEl.innerHTML = '❌ Browser tidak mendukung GPS. Gunakan Chrome / Safari terbaru.';
-          return;
-        }
-        statusEl.innerHTML = '⏳ Mengambil titik lokasi terkini Anda... (Izinkan akses lokasi jika diminta)';
+        if (!navigator.geolocation) { statusEl.innerHTML = '❌ Browser tidak mendukung GPS.'; return; }
+        statusEl.innerHTML = '⏳ Mengambil titik lokasi terkini Anda...';
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const lat = pos.coords.latitude.toFixed(6);
@@ -714,12 +624,12 @@
             const link = `https://maps.google.com/?q=${lat},${lng}`;
             capturedGps = { koordinat: `${lat}, ${lng}`, mapsLink: link };
             statusEl.style.background = '#e6f7ef';
-            statusEl.innerHTML = `✅ <b>Serlok Terkini Berhasil Diambil!</b><br>Koordinat: ${lat}, ${lng}<br><a href="${link}" target="_blank" style="color:#03754c;">Cek Titik di Maps</a>`;
+            statusEl.innerHTML = `✅ <b>Serlok Terkini Berhasil Diambil!</b><br>Koordinat: ${lat}, ${lng}`;
             toast('Serlok GPS terkini berhasil dikunci!', 'success', '📍');
           },
           (err) => {
             statusEl.style.background = '#fff3e0';
-            statusEl.innerHTML = '⚠️ Gagal mengambil GPS (' + err.message + '). Pastikan GPS HP aktif & izinkan akses lokasi di browser.';
+            statusEl.innerHTML = '⚠️ Gagal mengambil GPS (' + err.message + '). Pastikan GPS & izin lokasi aktif.';
             toast('Aktifkan izin lokasi (GPS) di browser Anda.', 'warning', '📍');
           },
           { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
@@ -732,41 +642,14 @@
         const catatanLokasi = document.getElementById('custCatatanLokasi').value.trim();
 
         if (!nama || !wa) {
-          return confirm3D({
-            title: 'Data Belum Lengkap',
-            message: 'Mohon isi <b>Nama</b> dan <b>No. WhatsApp / HP</b> Anda terlebih dahulu.',
-            type: 'warning', icon: '⚠️', okText: 'Lengkapi', single: true
-          });
+          return confirm3D({ title: 'Data Belum Lengkap', message: 'Mohon isi <b>Nama</b> dan <b>No. WhatsApp / HP</b> Anda terlebih dahulu.', type: 'warning', icon: '⚠️', okText: 'Lengkapi', single: true });
         }
         if (!capturedGps.mapsLink) {
-          return confirm3D({
-            title: 'Serlok Terkini Wajib',
-            message: 'Klik tombol <b>📍 Ambil Serlok Terkini (GPS)</b> terlebih dahulu agar penjual tahu lokasi Anda.',
-            type: 'warning', icon: '📍', okText: 'Ambil Lokasi', single: true
-          });
+          return confirm3D({ title: 'Serlok Terkini Wajib', message: 'Klik tombol <b>📍 Ambil Serlok Terkini (GPS)</b> terlebih dahulu agar penjual tahu lokasi Anda.', type: 'warning', icon: '📍', okText: 'Ambil Lokasi', single: true });
         }
 
         const gasUrl = window.APP_CONFIG && window.APP_CONFIG.GAS_URL;
         const produkText = `${selectedProduct.nama} (${rupiah(selectedProduct.harga)}/bks)`;
-
-        if (!gasUrl) {
-          const now = Date.now();
-          const fakeSession = {
-            Chat_ID: 'LOCAL-' + now,
-            Expires_At: now + (3 * 24 * 60 * 60 * 1000),
-            Nama: nama, No_WA: wa, Produk_Minat: produkText, Maps_Link: capturedGps.mapsLink
-          };
-          const fakeMsgs = [{
-            Sender: 'customer',
-            Timestamp: new Date().toLocaleString('id-ID'),
-            Message: `Halo Admin KIOSM! Saya ${nama} (${wa}) berminat dengan ${produkText}.\n📍 Lokasi Terkini: ${capturedGps.mapsLink}${catatanLokasi ? '\nCatatan: ' + catatanLokasi : ''}`
-          }];
-          saveActiveChat({ session: fakeSession, messages: fakeMsgs });
-          document.getElementById('interestModal').style.display = 'none';
-          openChatPanel();
-          toast('Chat dimulai! (Otomatis hilang dalam 3 hari)', 'success', '💬');
-          return;
-        }
 
         showLoader('Membuka ruang chat dengan penjual...');
         try {
@@ -774,12 +657,8 @@
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
-              action: 'startChat',
-              nama, wa,
-              produk: produkText,
-              koordinat: capturedGps.koordinat,
-              mapsLink: capturedGps.mapsLink,
-              catatanLokasi
+              action: 'startChat', nama, wa, produk: produkText,
+              koordinat: capturedGps.koordinat, mapsLink: capturedGps.mapsLink, catatanLokasi
             })
           });
           const json = await res.json();
@@ -789,22 +668,19 @@
           saveActiveChat(json.data);
           document.getElementById('interestModal').style.display = 'none';
           openChatPanel();
-          toast('Chat terbuka! Pesan akan tersimpan aman selama 3 hari.', 'success', '💬');
+          toast('Chat terbuka! Pesan aktif selama 3 hari.', 'success', '💬');
         } catch (err) {
           hideLoader();
           confirm3D({ title: 'Gagal Memulai Chat', message: err.message, type: 'danger', icon: '❌', okText: 'Tutup', single: true });
         }
       };
 
-      // =====================================================
-      // MESIN CHAT IN-PAGE + AUTO EXPIRE 3 HARI
-      // =====================================================
       function formatRemaining(expiresAt) {
         const diff = Number(expiresAt) - Date.now();
         if (diff <= 0) return 'EXPIRED';
-        const d = Math.floor(diff / (24 * 3600 * 1000));
-        const h = Math.floor((diff % (24 * 3600 * 1000)) / (3600 * 1000));
-        const m = Math.floor((diff % (3600 * 1000)) / (60 * 1000));
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
         return `${d}h ${h}j ${m}m`;
       }
 
@@ -824,10 +700,7 @@
             return null;
           }
           return parsed;
-        } catch (e) {
-          localStorage.removeItem(CHAT_SESSION_KEY);
-          return null;
-        }
+        } catch (e) { localStorage.removeItem(CHAT_SESSION_KEY); return null; }
       }
 
       function updateFabState() {
@@ -868,11 +741,7 @@
               activeChat = null;
               closeChatPanel();
               updateFabState();
-              confirm3D({
-                title: 'Riwayat Chat Berakhir',
-                message: 'Sesi chat Anda sudah melewati batas 3 hari dan telah dihapus otomatis demi privasi.',
-                type: 'info', icon: '⏳', okText: 'Mengerti', single: true
-              });
+              confirm3D({ title: 'Riwayat Chat Berakhir', message: 'Sesi chat Anda sudah melewati batas 3 hari dan terhapus otomatis.', type: 'info', icon: '⏳', okText: 'Mengerti', single: true });
               return;
             }
             saveActiveChat(json.data);
@@ -904,51 +773,25 @@
         const inp = document.getElementById('chatInputMsg');
         const text = inp.value.trim();
         if (!text || !activeChat) return;
-
-        const gasUrl = window.APP_CONFIG && window.APP_CONFIG.GAS_URL;
         inp.value = '';
-
-        if (!gasUrl) {
-          activeChat.messages.push({ Sender: 'customer', Timestamp: new Date().toLocaleString('id-ID'), Message: text });
-          saveActiveChat(activeChat);
-          renderMessages();
-          return;
-        }
-
         try {
-          const res = await fetch(gasUrl, {
+          const res = await fetch(window.APP_CONFIG.GAS_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'sendChat',
-              chatId: activeChat.session.Chat_ID,
-              sender: 'customer',
-              message: text
-            })
+            body: JSON.stringify({ action: 'sendChat', chatId: activeChat.session.Chat_ID, sender: 'customer', message: text })
           });
           const json = await res.json();
           if (json.status !== 'success') throw new Error(json.message);
           saveActiveChat(json.data);
           renderMessages();
-        } catch (err) {
-          toast('Gagal kirim pesan: ' + err.message, 'warning', '⚠️');
-        }
+        } catch (err) { toast('Gagal kirim pesan: ' + err.message, 'warning', '⚠️'); }
       }
 
       document.getElementById('btnSendMsg').onclick = sendCustomerMsg;
-      document.getElementById('chatInputMsg').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') sendCustomerMsg();
-      });
+      document.getElementById('chatInputMsg').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendCustomerMsg(); });
 
-      // =====================================================
-      // REFRESH & CLEAR CACHE
-      // =====================================================
       document.getElementById('btnMktRefresh').onclick = async () => {
-        const ok = await confirm3D({
-          title: 'Refresh Etalase',
-          message: 'Muat ulang katalog terbaru & cek pesan chat Anda?',
-          type: 'info', icon: '🔄', okText: 'Refresh Sekarang'
-        });
+        const ok = await confirm3D({ title: 'Refresh Etalase', message: 'Muat ulang katalog terbaru & cek pesan chat Anda?', type: 'info', icon: '🔄', okText: 'Refresh Sekarang' });
         if (!ok) return;
         await loadCatalog(true);
         await syncChatFromServer(true);
@@ -956,22 +799,15 @@
       };
 
       document.getElementById('btnMktCache').onclick = async () => {
-        const ok = await confirm3D({
-          title: 'Clear Cache KIOSM',
-          message: 'Bersihkan cache browser & muat ulang halaman agar tampilan selalu segar?',
-          type: 'warning', icon: '🧹', okText: 'Ya, Bersihkan'
-        });
+        const ok = await confirm3D({ title: 'Clear Cache KIOSM', message: 'Bersihkan cache browser & muat ulang halaman?', type: 'warning', icon: '🧹', okText: 'Ya, Bersihkan' });
         if (!ok) return;
         localStorage.removeItem(CATALOG_CACHE_KEY);
-        if ('caches' in window) {
-          const names = await caches.keys();
-          await Promise.all(names.map(n => caches.delete(n)));
-        }
+        if ('caches' in window) { const names = await caches.keys(); await Promise.all(names.map(n => caches.delete(n))); }
         toast('Cache bersih! Memuat ulang...', 'success', '✨');
+        allowNav = true;
         setTimeout(() => location.replace(location.pathname + '?v=' + Date.now()), 800);
       };
 
-      // INIT
       initBackGuard();
       activeChat = clearExpiredLocalChat();
       updateFabState();
