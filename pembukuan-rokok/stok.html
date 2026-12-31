@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kulakan Pabrik - Distributor Rokok</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <main class="content">
+      <div class="card-3d">
+        <div class="section-title">
+          <span>🏭 Input Belanja dari Pabrik</span>
+          <span class="badge badge-orange">STOK MASUK</span>
+        </div>
+        <div class="form-group">
+          <label>Pilih Produk (SKU)</label>
+          <select id="skuSelect" class="input-3d"></select>
+        </div>
+        <div class="form-group">
+          <label>Jumlah Kulakan (Bungkus)</label>
+          <input type="number" id="qtyInput" class="input-3d" placeholder="Contoh: 500" min="1">
+        </div>
+        <div class="form-group">
+          <label>Catatan / No. SJ Pabrik</label>
+          <input type="text" id="catatanInput" class="input-3d" placeholder="Contoh: DO Pabrik Batch #12">
+        </div>
+        <div id="previewBiaya" class="card-3d yellow" style="margin-bottom:14px; padding:12px; font-weight:900; text-align:center;">
+          Total Modal Belanja: Rp 0
+        </div>
+        <button class="btn-3d btn-emerald" id="btnSimpanKulakan">💾 Simpan Kulakan Pabrik</button>
+      </div>
+
+      <div class="card-3d">
+        <div class="section-title"><span>📜 Riwayat Kulakan Terakhir</span></div>
+        <div id="riwayatKulakan"></div>
+      </div>
+    </main>
+
+    <div id="appNav"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/core.js"></script>
+  <script>
+    let currentData = null;
+
+    function updatePreview() {
+      if (!currentData) return;
+      const skuCode = document.getElementById('skuSelect').value;
+      const qty = Number(document.getElementById('qtyInput').value || 0);
+      const sku = currentData.skus.find(s => s.SKU === skuCode);
+      const total = sku ? qty * Number(sku.Harga_Beli) : 0;
+      document.getElementById('previewBiaya').textContent = 'Total Modal Belanja: ' + App.rupiah(total);
+    }
+
+    function render(data) {
+      currentData = data;
+      const sel = document.getElementById('skuSelect');
+      sel.innerHTML = data.skus.map(s =>
+        `<option value="${s.SKU}">${s.SKU} - ${s.Nama_Produk} (Beli ${App.rupiah(s.Harga_Beli)} | Stok: ${s.Stok_Gudang})</option>`
+      ).join('');
+      updatePreview();
+
+      const list = document.getElementById('riwayatKulakan');
+      if (!data.kulakan.length) {
+        list.innerHTML = '<div style="text-align:center; font-size:13px; padding:12px;">Belum ada riwayat kulakan pabrik.</div>';
+        return;
+      }
+      list.innerHTML = data.kulakan.slice(0, 15).map(k => `
+        <div class="list-item">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${k.Nama_Produk} (+${k.Qty} bks)</strong>
+            <span class="badge badge-emerald">${App.rupiah(k.Total_Belanja)}</span>
+          </div>
+          <div style="font-size:11px; margin-top:4px; opacity:0.8;">${k.Tanggal} • ${k.Catatan || '-'}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('skuSelect').onchange = updatePreview;
+    document.getElementById('qtyInput').oninput = updatePreview;
+
+    document.getElementById('btnSimpanKulakan').onclick = async () => {
+      const sku = document.getElementById('skuSelect').value;
+      const qty = Number(document.getElementById('qtyInput').value);
+      const catatan = document.getElementById('catatanInput').value.trim();
+
+      if (!qty || qty <= 0) {
+        return App.confirm3D({ title: 'Data Belum Lengkap', message: 'Masukkan jumlah bungkus kulakan terlebih dahulu!', type: 'warning', icon: '⚠️', okText: 'Siap, Isi Dulu', single: true });
+      }
+
+      const skuObj = currentData.skus.find(s => s.SKU === sku);
+      const ok = await App.confirm3D({
+        title: 'Konfirmasi Kulakan',
+        message: `Tambah stok <b>${skuObj.Nama_Produk}</b> sebanyak <b>${qty} bungkus</b> dengan total modal <b>${App.rupiah(qty * skuObj.Harga_Beli)}</b>?`,
+        type: 'info',
+        icon: '🏭',
+        okText: 'Ya, Simpan'
+      });
+      if (!ok) return;
+
+      try {
+        const res = await App.postAction({ action: 'addKulakan', sku, qty, catatan });
+        document.getElementById('qtyInput').value = '';
+        document.getElementById('catatanInput').value = '';
+        render(res.data);
+        App.toast(res.message, 'success', '🏭');
+      } catch (e) {
+        App.confirm3D({ title: 'Gagal Menyimpan', message: e.message, type: 'danger', icon: '❌', okText: 'Tutup', single: true });
+      }
+    };
+
+    App.renderLayout('stok', 'Kulakan Pabrik & Stok Gudang', render);
+    App.loadData().then(render);
+  </script>
+</body>
+</html>
