@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Inbox Chat Customer - Admin KIOSM</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .chat-box-admin {
+      background: #eef3f0;
+      border: 2.5px solid #000;
+      border-radius: 16px;
+      padding: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .msg-b {
+      max-width: 85%;
+      padding: 10px 12px;
+      border: 2px solid #000;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: pre-wrap;
+      box-shadow: 0 3px 0 #000;
+    }
+    .msg-b.cust { align-self: flex-start; background: #fefefe; }
+    .msg-b.adm  { align-self: flex-end; background: #fff212; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <main class="content">
+      <div class="card-3d emerald" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:15px; font-weight:900;">💬 Inbox Chat Marketplace</div>
+          <div style="font-size:11px; color:#fff212; font-weight:700;">Otomatis terhapus setelah 3 hari</div>
+        </div>
+        <button class="btn-tool btn-refresh" id="btnReloadChats">🔄 Muat</button>
+      </div>
+
+      <!-- DAFTAR CHAT AKTIF -->
+      <div class="card-3d" id="listSection">
+        <div class="section-title">
+          <span>📥 Customer Berminat</span>
+          <span class="badge badge-orange" id="chatCount">0 Aktif</span>
+        </div>
+        <div id="chatList">Memuat daftar obrolan...</div>
+      </div>
+
+      <!-- DETAIL & BALAS CHAT -->
+      <div class="card-3d" id="roomSection" style="display:none;">
+        <div class="section-title">
+          <span id="roomTitle">Obrolan</span>
+          <button class="btn-tool btn-cache" id="btnBackList">← Daftar</button>
+        </div>
+        <div id="roomInfo" style="font-size:12px; margin-bottom:10px; padding:10px; background:#fffef0; border:2px solid #000; border-radius:12px;"></div>
+        <div class="chat-box-admin" id="adminMsgBox"></div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="adminReplyInput" class="input-3d" placeholder="Ketik balasan ke customer...">
+          <button class="btn-3d btn-emerald" id="btnSendAdmin" style="width:auto; padding:10px 16px;">Kirim</button>
+        </div>
+      </div>
+
+      <button class="btn-3d btn-dark" onclick="App.navigate('../index.html')">🏪 Kembali ke Etalase KIOSM</button>
+    </main>
+
+    <div id="appNav"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/core.js"></script>
+  <script>
+    let allData = { sessions: [], messages: [] };
+    let openChatId = null;
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function linkify(text) {
+      return esc(text).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color:#03754c;font-weight:900;">📍 Buka Maps</a>');
+    }
+
+    function remTime(exp) {
+      const diff = Number(exp) - Date.now();
+      if (diff <= 0) return 'Berakhir';
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      return `${d}h ${h}j`;
+    }
+
+    async function fetchChats(silent = false) {
+      const gasUrl = window.APP_CONFIG.GAS_URL;
+      if (!gasUrl) {
+        document.getElementById('chatList').innerHTML = 'GAS_URL belum diisi di config.js.';
+        return;
+      }
+      try {
+        const res = await fetch(`${gasUrl}?action=getAllChats&t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message);
+        allData = json.data;
+        renderList();
+        if (openChatId) renderRoom(openChatId);
+        if (!silent) App.toast('Inbox chat diperbarui!', 'success', '💬');
+      } catch (e) {
+        if (!silent) App.toast('Gagal memuat chat: ' + e.message, 'warning', '⚠️');
+      }
+    }
+
+    function renderList() {
+      const list = allData.sessions || [];
+      document.getElementById('chatCount').textContent = list.length + ' Aktif';
+      const el = document.getElementById('chatList');
+      if (!list.length) {
+        el.innerHTML = '<div style="text-align:center; font-size:13px; padding:12px;">Belum ada chat aktif dalam 3 hari terakhir.</div>';
+        return;
+      }
+      el.innerHTML = list.map(s => `
+        <div class="list-item" style="cursor:pointer;" onclick="openRoom('${esc(s.Chat_ID)}')">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>👤 ${esc(s.Nama)}</strong>
+            <span class="badge badge-yellow">⏳ ${remTime(s.Expires_At)}</span>
+          </div>
+          <div style="font-size:12px; margin-top:4px;">📱 ${esc(s.No_WA)} • 🚬 <b>${esc(s.Produk_Minat)}</b></div>
+          <div style="font-size:11px; margin-top:4px; color:#03754c; font-weight:800;">📍 Ketuk untuk lihat Serlok & balas chat →</div>
+        </div>
+      `).join('');
+    }
+
+    window.openRoom = function (chatId) {
+      openChatId = chatId;
+      document.getElementById('listSection').style.display = 'none';
+      document.getElementById('roomSection').style.display = 'block';
+      renderRoom(chatId);
+    };
+
+    function renderRoom(chatId) {
+      const sess = (allData.sessions || []).find(s => s.Chat_ID === chatId);
+      if (!sess) {
+        document.getElementById('roomSection').style.display = 'none';
+        document.getElementById('listSection').style.display = 'block';
+        openChatId = null;
+        return;
+      }
+      document.getElementById('roomTitle').textContent = '👤 ' + sess.Nama;
+      document.getElementById('roomInfo').innerHTML = `
+        <div><b>No. WA:</b> ${esc(sess.No_WA)}</div>
+        <div><b>Minat:</b> ${esc(sess.Produk_Minat)}</div>
+        <div><b>Catatan:</b> ${esc(sess.Catatan_Lokasi || '-')}</div>
+        <div style="margin-top:6px;">
+          <a href="${esc(sess.Maps_Link)}" target="_blank" class="badge badge-emerald" style="text-decoration:none; padding:5px 10px;">
+            📍 Buka Serlok Terkini Customer
+          </a>
+        </div>
+      `;
+
+      const msgs = (allData.messages || []).filter(m => m.Chat_ID === chatId);
+      const box = document.getElementById('adminMsgBox');
+      box.innerHTML = msgs.map(m => `
+        <div class="msg-b ${m.Sender === 'admin' ? 'adm' : 'cust'}">
+          <div>${linkify(m.Message)}</div>
+          <div style="font-size:10px; opacity:0.7; margin-top:4px;">${m.Sender === 'admin' ? 'Anda (Admin)' : esc(sess.Nama)} • ${esc(m.Timestamp)}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('btnBackList').onclick = () => {
+      openChatId = null;
+      document.getElementById('roomSection').style.display = 'none';
+      document.getElementById('listSection').style.display = 'block';
+    };
+
+    async function sendReply() {
+      const inp = document.getElementById('adminReplyInput');
+      const message = inp.value.trim();
+      if (!message || !openChatId) return;
+      inp.value = '';
+      try {
+        const res = await fetch(window.APP_CONFIG.GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sendChat', chatId: openChatId, sender: 'admin', message })
+        });
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message);
+        await fetchChats(true);
+        App.toast('Balasan terkirim ke customer!', 'success', '✅');
+      } catch (e) {
+        App.toast('Gagal balas: ' + e.message, 'warning', '⚠️');
+      }
+    }
+
+    document.getElementById('btnSendAdmin').onclick = sendReply;
+    document.getElementById('adminReplyInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendReply(); });
+    document.getElementById('btnReloadChats').onclick = () => fetchChats(false);
+
+    App.renderLayout('index', 'Inbox Chat Marketplace', () => fetchChats(false));
+    fetchChats(true);
+    setInterval(() => fetchChats(true), 10000);
+  </script>
+</body>
+</html>
